@@ -258,6 +258,16 @@ public class CommonClient {
 		}
 	}
 
+	/** Cancels an open selector as gameplay input instead of letting ESC open the pause menu. */
+	public boolean cancelOpenSelectorEscape(long window, int key, int action) {
+		Game = Minecraft.getInstance();
+		if (Game == null || pingRuntime == null || !InputUtils.shouldCancelOpenSelectorEscape(pingRuntime.phase(),
+			window, Game.getWindow().getWindow(), key, action, Game.screen != null, Game.isWindowActive())) return false;
+		pingRuntime.abort();
+		InputUtils.resetPingInteraction();
+		return true;
+	}
+
 	/**
 	 * Aborts the current interaction when Minecraft clears all key mappings,
 	 * such as on focus loss. No default ping is produced.

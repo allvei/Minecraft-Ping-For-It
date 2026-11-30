@@ -892,7 +892,10 @@ public final class ClientPingRuntime {
 			}
 			return baselineOutcome(action, sent);
 		} finally {
-			if (baselineToken == releasing && machine.phase() == PingInteractionPhase.IDLE) finishSelector(false);
+			if (baselineToken == releasing && machine.phase() == PingInteractionPhase.IDLE) {
+				finishSelector(false);
+				interactionAccess.disposeMouse(false);
+			}
 			interactionAccess.syncMouse(machine.phase());
 			synchronizeNativeInput();
 		}
@@ -1609,7 +1612,12 @@ public final class ClientPingRuntime {
 			if (Game == null) return;
 			wheelMouseCapture.sync(phase, Game, mouseInputTransition);
 		}
-		public void disposeMouse(boolean screenTransition) { wheelMouseCapture.close(Game, screenTransition, mouseInputTransition); rePrimeSelectorInput(); }
+		public void disposeMouse(boolean screenTransition) {
+			wheelMouseCapture.close(Game, screenTransition, mouseInputTransition);
+			if (!screenTransition && Game.screen == null && Game.isWindowActive() && !Game.mouseHandler.isMouseGrabbed())
+				Game.mouseHandler.grabMouse();
+			rePrimeSelectorInput();
+		}
 		public Optional<NativeSelectorInput.Frame> inputFrame() {
 			if (Game == null) return Optional.empty();
 			var window = Game.getWindow();

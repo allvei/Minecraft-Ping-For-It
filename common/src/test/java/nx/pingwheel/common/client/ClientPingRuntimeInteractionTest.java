@@ -1163,6 +1163,18 @@ class ClientPingRuntimeInteractionTest {
 		assertEquals(PingInteractionPhase.IDLE, f.runtime.phase());
 	}
 
+	@Test void gameplayAbortDuringAnOpenSelectorRestoresMouseGrab() {
+		Fixture f = new Fixture(); f.press(0); f.frame(250, true);
+		assertFalse(f.access.grabbed);
+		f.runtime.abort();
+
+		assertEquals(1, f.access.disposals);
+		assertFalse(f.access.screenDisposal);
+		assertTrue(f.access.grabbed);
+		assertTrue(f.runtime.selectorSnapshot().isEmpty());
+		assertEquals(PingInteractionPhase.IDLE, f.runtime.phase());
+	}
+
 	@Test void lifecycleAbortClosesAStayingSelectorAndKeepsItsMouseOwnershipDisposal() {
 		ClientConfig.HANDLER.getConfig().getSpatialSelector().setInventorySelectionStayOpenEnabled(true);
 		Fixture f = new Fixture(); f.openList();

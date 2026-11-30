@@ -5,6 +5,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.world.phys.HitResult;
 import nx.pingwheel.common.client.SelectionToggleNoticeState;
 import nx.pingwheel.common.config.ClientConfig;
+import nx.pingwheel.common.interaction.state.PingInteractionPhase;
 import nx.pingwheel.common.resource.LanguageUtils;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
@@ -169,6 +170,13 @@ public class InputUtils {
 
 	private static void arm(InputConstants.Key rawKey) {
 		PING_INPUT_STATE.arm(ClaimedKey.from(rawKey));
+	}
+
+	/** ESC may cancel only an actually open in-game selector; menus, focus loss, repeats and other keys stay vanilla. */
+	public static boolean shouldCancelOpenSelectorEscape(PingInteractionPhase phase, long window, long currentWindow,
+		int key, int action, boolean screenOpen, boolean focused) {
+		return key == GLFW.GLFW_KEY_ESCAPE && action == GLFW.GLFW_PRESS && phase == PingInteractionPhase.WHEEL_OPEN
+			&& window == currentWindow && focused && !screenOpen;
 	}
 
 	/** Observes a raw mapping state transition and claims only the matching release. */

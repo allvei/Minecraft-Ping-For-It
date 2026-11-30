@@ -617,6 +617,12 @@ public class CommonClient {
 	public void onLookInputReset() {
 		if (pingRuntime != null) pingRuntime.onLookInputReset();
 	}
+
+	public boolean onMousePress(long window, int button, int action) {
+		Game = Minecraft.getInstance();
+		return pingRuntime != null && pingRuntime.onMousePress(window, button, action);
+	}
+
 	public boolean onMouseScroll(long window, double horizontal, double vertical) {
 		Game = Minecraft.getInstance();
 		return pingRuntime != null && pingRuntime.onMouseScroll(window, horizontal, vertical);

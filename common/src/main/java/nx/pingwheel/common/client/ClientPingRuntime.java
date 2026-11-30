@@ -123,6 +123,7 @@ import nx.pingwheel.common.util.DirectionalSoundInstance;
 import nx.pingwheel.common.util.InputUtils;
 import org.apache.logging.log4j.Level;
 import org.jetbrains.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
 import org.jetbrains.annotations.Unmodifiable;
 import nx.pingwheel.common.math.RaycastPolicy;
 
@@ -1454,6 +1455,21 @@ public final class ClientPingRuntime {
 		synchronizePreciseBranch();
 		checkInventoryStayPath();
 	}
+
+	public boolean onMousePress(long window, int button, int action) {
+		if (!observeInteractionLifecycle()) return false;
+		checkInventoryStayPath();
+		if (selectorInput == null || selector == null || machine.phase() != PingInteractionPhase.WHEEL_OPEN
+			|| button != GLFW.GLFW_MOUSE_BUTTON_LEFT || action != GLFW.GLFW_PRESS) return false;
+		var frame = interactionAccess.inputFrame();
+		if (frame.isEmpty()) { selectorInput.rePrime(); return false; }
+		if (!selectorInput.ownsEvent(window, frame.get())) return false;
+		long now = timeSource.nowMillis();
+		constrainSelector(frame.get(), now);
+		selector.click(now);
+		return true;
+	}
+
 	public boolean onMouseScroll(long window, double horizontal, double vertical) {
 		if (!observeInteractionLifecycle()) return false;
 		checkInventoryStayPath();

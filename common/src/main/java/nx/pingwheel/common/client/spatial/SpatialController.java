@@ -420,6 +420,27 @@ public final class SpatialController {
 		return result;
 	}
 
+
+	/**
+	 * Explicitly activates the focused navigation entry. Branch entries open
+	 * their child immediately and Back returns one level; committing leaves,
+	 * disabled/reserved entries, external surfaces, and empty focus are inert.
+	 */
+	public boolean click(long nowMillis) {
+		if (!active) return false;
+
+		MenuState menu = activeMenu();
+		if (menu.surface) return false;
+
+		Resolved choice = focusAt(menu);
+		if (choice == null || choice.disabled() || choice.reserved()) return false;
+		if (choice.back()) return pop(nowMillis);
+		if (!choice.branch()) return false;
+
+		enter(choice, nowMillis);
+		return true;
+	}
+
 	/** Cancels the session without an action; returns whether one was active. */
 	public boolean cancel() {
 		if (!active) {

@@ -333,19 +333,23 @@ physical mouse deltas are added to it subject to confinement and the
 list pointer. The renderer draws the bounded shared trail history according to
 the active pointer or followed-option ownership in
 [native selector presentation](#native-selector-presentation).
-A focused branch is entered by one of two admitted gestures. A stationary dwell
-enters it after the dwell threshold, requiring prior pointer travel beyond the
-stroke distance plus an additional minimum travel. A qualified direction turn
+A focused branch is entered by an explicit left click or by one of two
+admitted gestures. The click opens the child immediately at the current
+pointer. A stationary dwell enters it after the dwell threshold, requiring
+prior pointer travel beyond the stroke distance plus an additional minimum
+travel. A qualified direction turn
 enters it at the turn corner without waiting for the dwell: after the focused
 entry's minimum interval, with the pointer and the turn corner beyond the
 stroke distance from the menu origin, a turn whose outbound direction differs
 from the inbound radial direction by at least the turn threshold, over an
 outbound segment of at least the minimum turn segment, opens the child menu at
-that corner. Disabled and reserved entries never enter. Movement that satisfies
+that corner. Disabled and reserved entries never enter, and a click on a leaf,
+empty focus, or external inventory surface activates nothing. Movement that satisfies
 neither admitted gesture enters no branch, and a rebase or focus change clears
 any pending turn corner. A focused Back uses the same dwell when hover is
 disabled and the [Back-hover](#back-hover-return-state) state when hover is
-enabled. With hover disabled, a reverse stroke back toward the parent origin
+enabled. An explicit click on focused Back likewise returns one radial level.
+With hover disabled, a reverse stroke back toward the parent origin
 pops one radial level; row-anchored external menus do not retrace. A user pop arms a
 fresh-stroke requirement so a stationary pointer cannot re-enter the same
 submenu immediately; a new full stroke plus dwell, or a qualified turn after

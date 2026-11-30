@@ -1407,6 +1407,21 @@ class ClientPingRuntimeInteractionTest {
 		assertEquals(List.of(MARKER_B), removals(f));
 		assertEquals(1, f.creates().size());
 	}
+	@Test void ownedLeftClickImmediatelyEntersBranchAndUnusedClicksStayOwned() {
+		Fixture f = new Fixture();
+		assertFalse(f.runtime.onMousePress(1, 0, 1));
+		f.press(0); f.frame(250, true); f.prime();
+		f.focus("content", 260);
+		int depth = f.snapshot().radial().menus().size();
+		assertTrue(f.runtime.onMousePress(1, 0, 1));
+		assertEquals(depth + 1, f.snapshot().radial().menus().size());
+		assertEquals("content", f.snapshot().radial().menus().getLast().entryChoiceId());
+		assertTrue(f.runtime.onMousePress(1, 0, 1), "empty or leaf clicks must not fall through to gameplay");
+		assertFalse(f.runtime.onMousePress(2, 0, 1), "another window is not selector-owned");
+		assertFalse(f.runtime.onMousePress(1, 1, 1), "non-left buttons are not consumed");
+		assertFalse(f.runtime.onMousePress(1, 0, 0), "raw releases remain available to their bindings");
+	}
+
 	@Test void resizeCaptureAndInvalidDimensionsReprimeWithoutSyntheticTravelAndScrollIsOwned() {
 		Fixture f = new Fixture(); assertFalse(f.runtime.onMouseScroll(1, 0, 1)); f.press(0); f.frame(250, true); f.prime();
 		f.move(10, 0, 260); var before = f.snapshot().radial().pointer();

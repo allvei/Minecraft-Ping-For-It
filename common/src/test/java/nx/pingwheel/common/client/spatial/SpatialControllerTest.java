@@ -520,6 +520,37 @@ class SpatialControllerTest {
 	}
 
 	@Test
+	void clickImmediatelyEntersAFocusedBranchWithoutDwellOrTurnTravel() {
+		var controller = new SpatialController(root(), tuning(10_000, false, 500));
+		controller.start(0);
+		moveToBearing(controller, new SpatialController.Point(0, 0), 90.0, 150.0, 10);
+		assertEquals("content", controller.snapshot().focusId());
+
+		assertTrue(controller.click(20));
+
+		assertEquals(2, controller.snapshot().menus().size());
+		assertEquals("content", controller.snapshot().menus().getLast().entryChoiceId());
+		assertEquals(controller.snapshot().pointer(), activeOrigin(controller));
+	}
+
+	@Test
+	void clickIgnoresLeavesReservedEntriesEmptyFocusAndExternalSurfaces() {
+		var controller = new SpatialController(root(), tuning(10_000, false, 500));
+		assertFalse(controller.click(0), "no active session");
+		controller.start(0);
+		assertFalse(controller.click(10), "no focused entry");
+		moveToBearing(controller, new SpatialController.Point(0, 0), 0.0, 150.0, 20);
+		assertEquals("danger", controller.snapshot().focusId());
+		assertFalse(controller.click(30), "committing leaves stay release-owned");
+		moveToBearing(controller, new SpatialController.Point(0, 0), 45.0, 150.0, 40);
+		assertEquals("reserved-ne", controller.snapshot().focusId());
+		assertFalse(controller.click(50), "reserved entries are inert");
+		controller.enterExternal(SpatialMenu.of("external"), 100, 0, 60);
+		controller.useExternalSurface();
+		assertFalse(controller.click(70), "external inventory surfaces own their own click behavior");
+	}
+
+	@Test
 	void cancelClearsSessionIdempotentlyAndReleaseStaysIdle() {
 		SpatialController controller = new SpatialController(root(), tuning(180L, false, 500L));
 		controller.start(0L);

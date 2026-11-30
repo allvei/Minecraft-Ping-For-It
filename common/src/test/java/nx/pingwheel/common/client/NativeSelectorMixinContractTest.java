@@ -130,12 +130,12 @@ class NativeSelectorMixinContractTest {
 			&& (call.owner.equals("net/minecraft/client/MouseHandler") && call.name.equals("grabMouse")
 				|| call.owner.equals("net/minecraft/client/KeyMapping") && call.name.equals("set"))) pressCalls.add(call.name);
 		assertEquals(List.of("grabMouse", "set"), pressCalls, "a vanilla auto-grab precedes raw key delivery");
-		assertFalse(bridge.methods.stream().flatMap(method -> annotations(method.visibleAnnotations, method.invisibleAnnotations).stream())
+		assertTrue(bridge.methods.stream().flatMap(method -> annotations(method.visibleAnnotations, method.invisibleAnnotations).stream())
 			.filter(annotation -> annotation.desc.equals("Lorg/spongepowered/asm/mixin/injection/Inject;")
 				&& Boolean.TRUE.equals(value(annotation, "cancellable")))
 			.anyMatch(annotation -> ((List<?>) value(annotation, "method")).stream()
 				.anyMatch(method -> method.toString().startsWith("onPress"))),
-			"raw presses/releases must still reach KeyMapping, including a mouse-bound ping release");
+			"selector-owned left presses may cancel gameplay delivery; runtime behavior tests prove releases and unowned events pass through");
 	}
 
 	@Test void selectionTogglesObserveThePhysicalActionAndPreserveTheNativeClickArgument() throws Exception {
@@ -158,7 +158,7 @@ class NativeSelectorMixinContractTest {
 		var begin = method(bridge, "pingforit$beginToggleInput");
 		assertEquals(List.of(callbackName + callbackSignature), value(inject(begin), "method"));
 		assertEquals("HEAD", atValue(begin), "the origin must be observed before any UI or loader consumes the event");
-		assertNull(value(inject(begin), "cancellable"));
+		assertEquals(handler == MouseHandler.class ? Boolean.TRUE : null, value(inject(begin), "cancellable"));
 		assertEquals(callbackSignature.replace(")V", "Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V"), begin.desc);
 	assertTrue(java.util.stream.StreamSupport.stream(begin.instructions.spliterator(), false)
 			.anyMatch(insn -> insn instanceof VarInsnNode load && load.getOpcode() == Opcodes.ILOAD && load.var == physicalActionSlot),

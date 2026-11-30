@@ -52,9 +52,14 @@ public final class NativeSelectorInput {
 	}
 
 	/** Return true only for the current window while input is actually owned. */
-	public boolean onMove(long window, double x, double y, Frame current, long nowMillis) {
+	public boolean ownsEvent(long window, Frame current) {
 		synchronize(current);
-		if (!owned || window != current.window() || !current.focused() || current.grabbed() || !current.nativeOwned()) return false;
+		return owned && window == current.window() && current.focused() && !current.grabbed() && current.nativeOwned();
+	}
+
+	/** Return true only for the current window while input is actually owned. */
+	public boolean onMove(long window, double x, double y, Frame current, long nowMillis) {
+		if (!ownsEvent(window, current)) return false;
 		if (!Double.isFinite(x) || !Double.isFinite(y)) { primed = false; return true; }
 		if (!primed) { lastX = x; lastY = y; primed = true; return true; }
 		double dx = (x - lastX) * current.guiWidth() / current.windowWidth();
@@ -66,8 +71,7 @@ public final class NativeSelectorInput {
 
 	/** Native positive-up vertical units become positive-down rows exactly once, only when owned. */
 	public boolean onScroll(long window, double horizontal, double vertical, Frame current, long nowMillis) {
-		synchronize(current);
-		if (!owned || window != current.window() || !current.focused() || current.grabbed() || !current.nativeOwned()) return false;
+		if (!ownsEvent(window, current)) return false;
 		if (Double.isFinite(vertical) && vertical != 0.0) sink.scrollRows(-vertical, nowMillis);
 		return true;
 	}

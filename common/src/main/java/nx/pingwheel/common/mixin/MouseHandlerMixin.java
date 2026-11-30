@@ -31,11 +31,12 @@ public abstract class MouseHandlerMixin implements WheelMouseCapture.MouseState 
 	@Unique private boolean pingforit$pendingLookInput;
 	@Unique private final ToggleInputState pingforit$toggleInput = new ToggleInputState();
 
-	@Inject(method = "onPress(JIII)V", at = @At("HEAD"))
+	@Inject(method = "onPress(JIII)V", at = @At("HEAD"), cancellable = true)
 	private void pingforit$beginToggleInput(long window, int button, int action, int modifiers,
 		CallbackInfo callback) {
 		pingforit$toggleInput.beginCallback(action,
 			window == minecraft.getWindow().getWindow() && minecraft.isWindowActive(), minecraft.screen != null);
+		if (CommonClient.INSTANCE.onMousePress(window, button, action)) callback.cancel();
 	}
 
 	/** Observes the normalized button after vanilla's mouse/GUI dispatch gates. */

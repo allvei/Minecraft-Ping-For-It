@@ -1746,4 +1746,26 @@ class SpatialSelectorSessionTest {
 		session.moveGui(backSign * 200, 0, 700);
 		assertFalse(session.inventoryPathActive(), "leaving the list for Content ends the inventory path");
 	}
+	@Test
+	void systemCursorAlignmentRestoresThePhysicalPositionWithoutGestureTravel() {
+		var session = openedList(false, new Content());
+		double forward = session.snapshot().inventory().direction().forward() == InventoryListModel.Side.RIGHT ? 1 : -1;
+		session.moveGui(forward * 200, 0, 290);
+		assertTrue(current(session).menuId().contains(":item:"));
+		assertNotEquals(new SpatialController.Point(0, 0), session.snapshot().radial().pointer(),
+			"item entry initially rebases the virtual pointer");
+
+		session.alignGuiTo(0, 0, 291);
+		var viewport = session.snapshot().viewport();
+		assertEquals(new SpatialController.Point(-viewport.viewX(), -viewport.viewY()), session.snapshot().radial().pointer(),
+			"the physical screen centre maps through the projection translation");
+		assertTrue(current(session).menuId().contains(":item:"),
+			"correcting the OS-cursor position is not a physical return stroke");
+		long epoch = session.snapshot().radial().trailEpoch();
+		var trail = session.snapshot().radial().trail();
+		session.alignGuiTo(0, 0, 292);
+		assertEquals(epoch, session.snapshot().radial().trailEpoch(), "repeated stationary synchronization is inert");
+		assertEquals(trail, session.snapshot().radial().trail());
+	}
+
 }

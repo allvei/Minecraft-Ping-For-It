@@ -22,8 +22,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class NativeSelectorInputTest {
 	private static final class Sink implements NativeSelectorInput.Sink {
 		final List<SpatialController.Point> moves = new ArrayList<>();
+		final List<SpatialController.Point> alignments = new ArrayList<>();
 		final List<Double> rows = new ArrayList<>();
 		public void moveGui(double x, double y, long now) { moves.add(new SpatialController.Point(x, y)); }
+		public void alignGuiTo(double x, double y, long now) { alignments.add(new SpatialController.Point(x, y)); }
 		public void scrollRows(double delta, long now) { rows.add(delta); }
 	}
 	private static NativeSelectorInput.Frame frame(int width, int guiWidth, boolean focused, boolean grabbed) {
@@ -262,6 +264,27 @@ class NativeSelectorInputTest {
 		for (double scale : List.of(0.0, -0.5, Double.NaN, Double.POSITIVE_INFINITY)) {
 			assertThrows(IllegalArgumentException.class, () -> new NativeSelectorInput(sink, scale));
 		}
+	}
+
+
+	@Test
+	void systemCursorUsesUnscaledPhysicalDeltasAndAbsoluteStationaryAlignment() {
+		Sink sink = new Sink();
+		var frame = frame(1200, 600, true, false);
+		var input = new NativeSelectorInput(sink, 0.5, true);
+		input.open();
+		input.onMove(7, 600, 400, frame, 0);
+		assertEquals(List.of(new SpatialController.Point(0, 0)), sink.alignments);
+		input.onMove(7, 620, 410, frame, 1);
+		assertEquals(List.of(new SpatialController.Point(10, 5)), sink.moves,
+			"system-cursor movement is 1:1; wheel sensitivity belongs to override mode");
+		input.onMove(7, 620, 410, frame, 2);
+		assertEquals(1, sink.moves.size());
+		assertEquals(List.of(new SpatialController.Point(0, 0), new SpatialController.Point(10, 5)), sink.alignments,
+			"a stationary frame repairs programmatic selector rebases without physical travel");
+		input.synchronize(new NativeSelectorInput.Frame(7, 1200, 800, 300, 200, true, false));
+		input.onMove(7, 620, 410, new NativeSelectorInput.Frame(7, 1200, 800, 300, 200, true, false), 3);
+		assertEquals(new SpatialController.Point(5, 2.5), sink.alignments.getLast());
 	}
 
 }

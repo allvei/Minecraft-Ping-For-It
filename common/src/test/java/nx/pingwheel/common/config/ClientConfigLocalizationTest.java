@@ -289,6 +289,7 @@ class ClientConfigLocalizationTest {
 			"settings.pingforit.spatial_selector.deadzone",
 			"settings.pingforit.spatial_selector.stroke",
 			"settings.pingforit.spatial_selector.dwell_millis",
+			"settings.pingforit.spatial_selector.mouse_sensitivity",
 			"settings.pingforit.spatial_selector.root_distance",
 			"settings.pingforit.spatial_selector.submenu_radius_scale",
 			"settings.pingforit.spatial_selector.inventory_max_width_fraction",
@@ -299,6 +300,7 @@ class ClientConfigLocalizationTest {
 			"settings.pingforit.spatial_selector.precise_capture_period_ticks");
 		List<String> booleanLabels = List.of(
 			"settings.pingforit.spatial_selector.gesture_skip_hold_enabled",
+			"settings.pingforit.spatial_selector.cursor_override",
 			"settings.pingforit.spatial_selector.hover_enabled",
 			"settings.pingforit.spatial_selector.show_trail",
 			"settings.pingforit.spatial_selector.reduce_motion",

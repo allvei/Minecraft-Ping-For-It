@@ -384,6 +384,24 @@ public final class SpatialSelectorSession<R> implements NativeSelectorInput.Sink
 	}
 
 	@Override
+	public void alignGuiTo(double x, double y, long nowMillis) {
+		if (!active || !Double.isFinite(x) || !Double.isFinite(y)) return;
+		// Native positions are screen-centre-relative. The shared selector pointer
+		// lives behind the published projection translation, so remove that view
+		// offset before comparing or rebasing controller coordinates.
+		if (viewport != null) { x -= viewport.viewX(); y -= viewport.viewY(); }
+		var current = radial.snapshot().pointer();
+		if (current.x() == x && current.y() == y) return;
+		if (isListActive()) {
+			radial.alignExternalPointer(x, y, nowMillis);
+			gesture.rebase();
+			gesture.selectAt(y, viewport);
+			list.setBackHoverFocused(false);
+			radial.alignExternalBack(false);
+		} else radial.rebase(x, y, nowMillis);
+	}
+
+	@Override
 	public void scrollRows(double rowDelta, long nowMillis) {
 		if (!active || !isListActive() || !Double.isFinite(rowDelta)) return;
 		if (gesture.wheelRows(rowDelta)) {

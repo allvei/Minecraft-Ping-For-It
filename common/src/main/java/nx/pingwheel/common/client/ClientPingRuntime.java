@@ -782,7 +782,7 @@ public final class ClientPingRuntime {
 		selectorSettings = config.getSpatialSelector().snapshot();
 		if (config.isGestureSkipHoldEnabled()) {
 			gestureSkipHold.begin(rawPressTimestamp, selectorSettings.gestureSkipHoldMillis(), selectorSettings.deadzone(),
-				selectorSettings.mouseSensitivityScale());
+				selectorSettings.cursorOverride() ? selectorSettings.mouseSensitivityScale() : 1.0);
 		}
 		selectorPolicy = raycastPolicy(config);
 		selectorPingDistance = config.getPingDistance();
@@ -843,7 +843,10 @@ public final class ClientPingRuntime {
 			}
 			if (machine.phase() == PingInteractionPhase.WHEEL_OPEN && selector != null && releasing != null) {
 				var opened = selector;
-				interactionAccess.inputFrame().ifPresent(frame -> constrainSelector(frame, now));
+				interactionAccess.inputFrame().ifPresent(frame -> {
+					constrainSelector(frame, now);
+					synchronizeSystemCursorInput(frame, now);
+				});
 				var releaseContexts = new LinkedHashMap<>(selectorContexts);
 				opened.presentedPrecise().ifPresent(painted -> releaseContexts.putAll(painted.contexts()));
 				@Unmodifiable Map<String, CapturedPingContext> candidates = Map.copyOf(releaseContexts);
@@ -1056,6 +1059,7 @@ public final class ClientPingRuntime {
 			if (selector == null) openSelector(frameTimeMillis);
 			if (selector != null && presentable) {
 				var frame = inputFrame.orElseThrow();
+				synchronizeSystemCursorInput(frame, frameTimeMillis);
 				prepareInventoryGeometry(frame, frameTimeMillis);
 				// The interaction frame owns projection publication. Paint consumes it unchanged.
 				long nowNanos = java.util.concurrent.TimeUnit.MILLISECONDS.toNanos(frameTimeMillis);
@@ -1252,7 +1256,7 @@ public final class ClientPingRuntime {
 			opened.moveGui(sample.deltaX(), sample.deltaY(), sample.timeMillis());
 		}
 		if (selector != opened || context.token() != baselineToken || !activeInteraction.isCurrent(context.token())) return;
-		selectorInput = new NativeSelectorInput(opened, selectorSettings.mouseSensitivityScale());
+		selectorInput = new NativeSelectorInput(opened, selectorSettings.mouseSensitivityScale(), !selectorSettings.cursorOverride());
 		selectorInput.open();
 	}
 
@@ -1425,6 +1429,12 @@ public final class ClientPingRuntime {
 		}
 	};
 	public boolean isSelectorMouseTransition() { return selectorInput != null || wheelMouseCapture.isTransitioning(); }
+	private void synchronizeSystemCursorInput(NativeSelectorInput.Frame frame, long nowMillis) {
+		if (selectorInput == null || !selectorInput.usesSystemCursor()) return;
+		interactionAccess.mousePosition().ifPresent(position ->
+			selectorInput.onMove(frame.window(), position.x(), position.y(), frame, nowMillis));
+	}
+
 	private void synchronizeNativeInput() {
 		if (selectorInput == null) {
 			interactionAccess.inputFrame().ifPresentOrElse(gestureSkipHold::synchronize, gestureSkipHold::rePrime);

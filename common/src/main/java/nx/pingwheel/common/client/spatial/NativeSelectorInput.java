@@ -7,6 +7,8 @@ public final class NativeSelectorInput {
 
 	public interface Sink {
 		void moveGui(double deltaX, double deltaY, long nowMillis);
+		/** Absolute system-cursor synchronization is a discontinuity, never physical travel. */
+		default void alignGuiTo(double x, double y, long nowMillis) {}
 		void scrollRows(double rows, long nowMillis);
 	}
 
@@ -25,6 +27,7 @@ public final class NativeSelectorInput {
 
 	private final Sink sink;
 	private final double inputScale;
+	private final boolean systemCursor;
 	private boolean owned;
 	private Frame frame;
 	private boolean primed;
@@ -32,11 +35,13 @@ public final class NativeSelectorInput {
 	private double lastY;
 
 	public NativeSelectorInput(Sink sink) { this(sink, 1.0); }
-	public NativeSelectorInput(Sink sink, double inputScale) {
+	public NativeSelectorInput(Sink sink, double inputScale) { this(sink, inputScale, false); }
+	public NativeSelectorInput(Sink sink, double inputScale, boolean systemCursor) {
 		this.sink = Objects.requireNonNull(sink);
 		if (!Double.isFinite(inputScale) || inputScale <= 0.0)
 			throw new IllegalArgumentException("input scale must be finite and positive");
 		this.inputScale = inputScale;
+		this.systemCursor = systemCursor;
 	}
 
 	/** Call after open or any ownership/cursor warp; the first accepted position has zero travel. */
@@ -44,6 +49,7 @@ public final class NativeSelectorInput {
 	public void release() { owned = false; rePrime(); }
 	public void rePrime() { primed = false; frame = null; }
 	public boolean ownsInput() { return owned; }
+	public boolean usesSystemCursor() { return systemCursor; }
 
 	/** Sample the settled native virtual coordinates so the first actual movement is not discarded. */
 	public void prime(double x, double y, Frame current) {
@@ -63,12 +69,26 @@ public final class NativeSelectorInput {
 		synchronize(current);
 		if (!owned || window != current.window() || !current.focused() || current.grabbed() || !current.nativeOwned()) return false;
 		if (!Double.isFinite(x) || !Double.isFinite(y)) { primed = false; return true; }
-		if (!primed) { lastX = x; lastY = y; primed = true; return true; }
-		double dx = (x - lastX) * inputScale * current.guiWidth() / current.windowWidth();
-		double dy = (y - lastY) * inputScale * current.guiHeight() / current.windowHeight();
+		if (!primed) {
+			lastX = x; lastY = y; primed = true;
+			if (systemCursor) alignSystemCursor(x, y, current, nowMillis);
+			return true;
+		}
+		double dx = (x - lastX) * current.guiWidth() / current.windowWidth();
+		double dy = (y - lastY) * current.guiHeight() / current.windowHeight();
 		lastX = x; lastY = y;
-		if (dx != 0.0 || dy != 0.0) sink.moveGui(dx, dy, nowMillis);
+		if (systemCursor) {
+			if (dx != 0.0 || dy != 0.0) sink.moveGui(dx, dy, nowMillis);
+			else alignSystemCursor(x, y, current, nowMillis);
+			return true;
+		}
+		if (dx != 0.0 || dy != 0.0) sink.moveGui(dx * inputScale, dy * inputScale, nowMillis);
 		return true;
+	}
+
+	private void alignSystemCursor(double x, double y, Frame current, long nowMillis) {
+		sink.alignGuiTo((x - current.windowWidth() / 2.0) * current.guiWidth() / current.windowWidth(),
+			(y - current.windowHeight() / 2.0) * current.guiHeight() / current.windowHeight(), nowMillis);
 	}
 
 	/** Native positive-up vertical units become positive-down rows exactly once, only when owned. */

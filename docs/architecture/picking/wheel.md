@@ -740,19 +740,21 @@ the window is focused, and the mouse is not grabbed — its cursor mode depends 
 the held gesture's frozen cursor-override choice. With override enabled, it owns
 that window's native disabled cursor mode: the physical pointer is hidden and
 confined, and the selector receives continuous unbounded virtual cursor
-positions. With override disabled, it uses the ordinary visible released cursor
-like a menu, bounded by the window. In either mode the vanilla mouse-grab flag
-remains false, so camera look remains isolated. With override enabled the selector draws its own virtual pointer; with it
-disabled the visible system cursor replaces that pointer. In either mode it
-derives owned GUI deltas from scaled successive changes of those positions by
-the frozen mouse-sensitivity multiplier; camera sensitivity is never applied. The native mode transition, its virtual-coordinate reset, and
-grab, focus, window and scale handoffs are primed so the selector's first
-samples contribute no artificial travel; no per-frame recenter or reset
-occurs. Raw mouse-button press and release edges continue to reach the
-selector; only vanilla's automatic press-time re-grab is narrowly suppressed
-while the wheel is open, and an ordinary close may re-grab under that
-entitlement. The native input adapter exposes no screen facade, and the
-selector only reads virtual positions for its own GUI deltas.
+positions scaled by the frozen mouse-sensitivity multiplier. With override
+disabled, it uses the ordinary visible released cursor like a menu, bounded by
+the window; the selector pointer follows that cursor 1:1, and programmatic menu
+placement is synchronized back to the physical position without becoming
+gesture travel. In either mode the vanilla mouse-grab flag remains false, so
+camera look remains isolated. With override enabled the selector draws its own
+virtual pointer; with it disabled the visible system cursor replaces that
+pointer. Camera sensitivity is never applied in either mode. The native mode
+transition, its virtual-coordinate reset, and grab, focus, window and scale
+handoffs are primed so the selector's first samples contribute no artificial
+travel; no per-frame recenter or reset occurs. Raw mouse-button press and
+release edges continue to reach the selector; only vanilla's automatic
+press-time re-grab is narrowly suppressed while the wheel is open, and an
+ordinary close may re-grab under that entitlement. The native input adapter
+exposes no screen facade.
 
 While the selector owns input for its current window, every scroll callback is
 consumed before vanilla can act on it, including in radial mode, for a

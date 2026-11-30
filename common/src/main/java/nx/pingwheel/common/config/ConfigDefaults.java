@@ -75,6 +75,8 @@ public final class ConfigDefaults {
 			public static final int DEADZONE = 24;
 			public static final int STROKE = 50;
 			public static final int DWELL_MILLIS = 180;
+			public static final int MOUSE_SENSITIVITY = 100;
+			public static final boolean CURSOR_OVERRIDE = true;
 			public static final int ROOT_DISTANCE = 55;
 			public static final BigDecimal SUBMENU_RADIUS_SCALE = new BigDecimal("1.5");
 			public static final BigDecimal INVENTORY_MAX_WIDTH_FRACTION = new BigDecimal("0.3");

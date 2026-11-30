@@ -781,7 +781,8 @@ public final class ClientPingRuntime {
 		ClientConfig config = ClientConfig.HANDLER.getConfig();
 		selectorSettings = config.getSpatialSelector().snapshot();
 		if (config.isGestureSkipHoldEnabled()) {
-			gestureSkipHold.begin(rawPressTimestamp, selectorSettings.gestureSkipHoldMillis(), selectorSettings.deadzone());
+			gestureSkipHold.begin(rawPressTimestamp, selectorSettings.gestureSkipHoldMillis(), selectorSettings.deadzone(),
+				selectorSettings.mouseSensitivityScale());
 		}
 		selectorPolicy = raycastPolicy(config);
 		selectorPingDistance = config.getPingDistance();
@@ -789,7 +790,8 @@ public final class ClientPingRuntime {
 		selectorStyle = SpatialOverlayRenderer.Style.fromLegacyFontSizes(config.getWheelOpacity(), config.getWheelTargetOpacity(), config.getWheelFontSize(),
 			config.getWheelTargetFontSize(), selectorSettings.rootDistance(), selectorSettings.submenuRadiusScale().doubleValue(),
 			selectorSettings.showTrail(), selectorSettings.reduceMotion(), selectorSettings.trailLength(), selectorSettings.trailOpacity(),
-			selectorSettings.inventoryMaxWidthFraction().doubleValue(), selectorSettings.inventoryMaxHeightFraction().doubleValue());
+			selectorSettings.inventoryMaxWidthFraction().doubleValue(), selectorSettings.inventoryMaxHeightFraction().doubleValue(),
+			!selectorSettings.cursorOverride());
 		if (press == null) machine.abort();
 		else {
 			CapturedRay pressRay = press.ray();
@@ -1250,7 +1252,7 @@ public final class ClientPingRuntime {
 			opened.moveGui(sample.deltaX(), sample.deltaY(), sample.timeMillis());
 		}
 		if (selector != opened || context.token() != baselineToken || !activeInteraction.isCurrent(context.token())) return;
-		selectorInput = new NativeSelectorInput(opened);
+		selectorInput = new NativeSelectorInput(opened, selectorSettings.mouseSensitivityScale());
 		selectorInput.open();
 	}
 
@@ -1607,6 +1609,7 @@ public final class ClientPingRuntime {
 		public @Nullable CancellationContext cancellation(CapturedRay ray) { return buildCancellationContext(ray); }
 		public void syncMouse(PingInteractionPhase phase) {
 			if (Game == null) return;
+			wheelMouseCapture.setCursorOverride(selectorSettings == null || selectorSettings.cursorOverride());
 			wheelMouseCapture.sync(phase, Game, mouseInputTransition);
 		}
 		public void disposeMouse(boolean screenTransition) { wheelMouseCapture.close(Game, screenTransition, mouseInputTransition); rePrimeSelectorInput(); }
@@ -1616,7 +1619,8 @@ public final class ClientPingRuntime {
 			if (window.getScreenWidth() <= 0 || window.getScreenHeight() <= 0
 				|| window.getGuiScaledWidth() <= 0 || window.getGuiScaledHeight() <= 0) return Optional.empty();
 			return Optional.of(new NativeSelectorInput.Frame(window.getWindow(), window.getScreenWidth(), window.getScreenHeight(),
-				window.getGuiScaledWidth(), window.getGuiScaledHeight(), Game.isWindowActive(), Game.mouseHandler.isMouseGrabbed(), wheelMouseCapture.ownsInput(Game)));
+				window.getGuiScaledWidth(), window.getGuiScaledHeight(), Game.isWindowActive(), Game.mouseHandler.isMouseGrabbed(), wheelMouseCapture.ownsInput(Game)
+				|| selectorSettings != null && !selectorSettings.cursorOverride()));
 		}
 		public Optional<GestureSkipHold.Position> mousePosition() {
 			return Game == null ? Optional.empty() : Optional.of(new GestureSkipHold.Position(Game.mouseHandler.xpos(), Game.mouseHandler.ypos()));

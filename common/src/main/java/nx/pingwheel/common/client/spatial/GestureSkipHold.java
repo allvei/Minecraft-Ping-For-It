@@ -32,16 +32,24 @@ public final class GestureSkipHold {
 	private boolean active, primed;
 	private long pressTime;
 	private int minimumMillis, deadzone;
+	private double inputScale;
 	private NativeSelectorInput.Frame frame;
 	private double lastX, lastY, netX, netY;
 	private List<Sample> samples;
 
 	public void begin(long pressTimeMillis, int minimumMillis, int deadzone) {
+		begin(pressTimeMillis, minimumMillis, deadzone, 1.0);
+	}
+
+	public void begin(long pressTimeMillis, int minimumMillis, int deadzone, double inputScale) {
+		if (!Double.isFinite(inputScale) || inputScale <= 0.0)
+			throw new IllegalArgumentException("input scale must be finite and positive");
 		reset();
 		active = true;
 		pressTime = pressTimeMillis;
 		this.minimumMillis = minimumMillis;
 		this.deadzone = deadzone;
+		this.inputScale = inputScale;
 	}
 
 	/** Ownership and scale changes prime a new raw baseline, never an invented delta. */
@@ -59,8 +67,8 @@ public final class GestureSkipHold {
 		if (window != current.window() || !current.focused()) return;
 		if (!Double.isFinite(x) || !Double.isFinite(y)) { primed = false; return; }
 		if (!primed) { lastX = x; lastY = y; primed = true; return; }
-		double dx = (x - lastX) * current.guiWidth() / current.windowWidth();
-		double dy = (y - lastY) * current.guiHeight() / current.windowHeight();
+		double dx = (x - lastX) * inputScale * current.guiWidth() / current.windowWidth();
+		double dy = (y - lastY) * inputScale * current.guiHeight() / current.windowHeight();
 		lastX = x; lastY = y;
 		if (!Double.isFinite(dx) || !Double.isFinite(dy) || !Double.isFinite(netX + dx) || !Double.isFinite(netY + dy)) {
 			rePrime(); return;

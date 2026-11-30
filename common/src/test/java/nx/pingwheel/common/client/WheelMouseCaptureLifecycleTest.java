@@ -126,6 +126,7 @@ class WheelMouseCaptureLifecycleTest {
 		void open() { owner.sync(PingInteractionPhase.WHEEL_OPEN, this); }
 		void idle() { owner.sync(PingInteractionPhase.IDLE, this); }
 	}
+
 	private static Mouse initiallyOutsideFreeMouse() {
 		var mouse = new Mouse(); mouse.grabbed = false; mouse.mode = WheelMouseCapture.CURSOR_MODE_NORMAL;
 		mouse.physicalX = -40; mouse.physicalY = -20; mouse.cursorTracked = false;
@@ -358,4 +359,13 @@ class WheelMouseCaptureLifecycleTest {
 		assertEquals(List.of("release", "grab"), mouse.events); assertTrue(mouse.grabbed);
 		assertEquals(WheelMouseCapture.CURSOR_MODE_DISABLED, mouse.mode);
 	}
+	@Test void disabledCursorOverrideUsesVisibleNormalCursorAndRegrabsOnClose() {
+		var mouse = new Mouse(); mouse.owner.setCursorOverride(false); mouse.open();
+		assertFalse(mouse.grabbed); assertEquals(WheelMouseCapture.CURSOR_MODE_NORMAL, mouse.mode);
+		assertFalse(mouse.owner.ownsInput(mouse)); assertEquals(List.of("release"), mouse.events);
+		mouse.owner.close(mouse, false);
+		assertTrue(mouse.grabbed); assertEquals(WheelMouseCapture.CURSOR_MODE_DISABLED, mouse.mode);
+		assertEquals(List.of("release", "grab"), mouse.events);
+	}
+
 }

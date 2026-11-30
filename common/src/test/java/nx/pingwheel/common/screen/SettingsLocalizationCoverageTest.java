@@ -96,6 +96,7 @@ class SettingsLocalizationCoverageTest {
 		Setting.SPATIAL_DEADZONE,
 		Setting.SPATIAL_STROKE,
 		Setting.SPATIAL_DWELL_MILLIS,
+		Setting.SPATIAL_MOUSE_SENSITIVITY,
 		Setting.SPATIAL_HOVER_MILLIS,
 		Setting.PRECISE_CAPTURE_PERIOD_TICKS,
 		Setting.PING_VOLUME,

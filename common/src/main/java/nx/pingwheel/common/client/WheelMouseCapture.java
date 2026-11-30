@@ -78,6 +78,7 @@ public final class WheelMouseCapture {
 	private long ownedWindow;
 	private boolean nativeOwned;
 	private boolean acquisitionSuppressed;
+	private boolean cursorOverride = true;
 	private int transitionDepth;
 	private long ownershipVersion;
 	/** Consumed by the HEAD hook of exactly the vanilla call we requested. */
@@ -88,6 +89,7 @@ public final class WheelMouseCapture {
 
 	public WheelMouseCapture(PingInteractionLogger logger) { this.logger = Objects.requireNonNull(logger, "logger"); }
 	public boolean isTransitioning() { return transitionDepth != 0; }
+	public void setCursorOverride(boolean cursorOverride) { this.cursorOverride = cursorOverride; }
 
 	/** Only the onPress auto-grab call is guarded; raw button edges and explicit grabs remain vanilla. */
 	public static boolean preventVanillaGrab(PingInteractionPhase phase, boolean screenOpen, boolean focused) {
@@ -112,6 +114,11 @@ public final class WheelMouseCapture {
 		// A reentrant screen/window/capture takeover fences the older release call.
 		if (release.window() != window || mouse.window() != window || release.version() != owner.ownershipVersion
 			|| !owner.releasedByWheel || mouse.grabbed() || mouse.screenOpen() || !mouse.focused()) return;
+		if (!owner.cursorOverride) {
+			owner.ownedWindow = window;
+			mouse.applyCursorMode(mode, x, y);
+			return;
+		}
 		if (mouse.cursorMode() != CURSOR_MODE_DISABLED && mouse.cursorMode() != CURSOR_MODE_NORMAL) {
 			owner.dropClaims(mouse);
 			return;
@@ -185,9 +192,10 @@ public final class WheelMouseCapture {
 				if (previous == null) SELECTOR_RELEASE.remove(); else SELECTOR_RELEASE.set(previous);
 			}
 			if (version == ownershipVersion && (mouse.grabbed() || mouse.screenOpen() || !mouse.focused()
-				|| !nativeOwned || mouse.window() != ownedWindow || mouse.cursorMode() != CURSOR_MODE_DISABLED)) endOwnership(mouse, true);
+				|| (cursorOverride && (!nativeOwned || mouse.window() != ownedWindow || mouse.cursorMode() != CURSOR_MODE_DISABLED))))
+				endOwnership(mouse, true);
 			logger.debug("wheel mouse released");
-		} else if (!nativeOwned && !acquisitionSuppressed && mouse.window() != 0L && mouse.cursorMode() == CURSOR_MODE_NORMAL) {
+		} else if (cursorOverride && !nativeOwned && !acquisitionSuppressed && mouse.window() != 0L && mouse.cursorMode() == CURSOR_MODE_NORMAL) {
 			ownedWindow = mouse.window();
 			nativeOwned = true;
 			long version = ++ownershipVersion;
@@ -240,7 +248,8 @@ public final class WheelMouseCapture {
 		long window = ownedWindow;
 		boolean restore = mouse != null && nativeOwned && mouse.window() == window
 			&& !mouse.grabbed() && mouse.cursorMode() == CURSOR_MODE_DISABLED;
-		boolean reclaim = restore && !handoff && mouse.focused()
+		boolean normalReleased = mouse != null && !cursorOverride && releasedByWheel && !mouse.grabbed();
+		boolean reclaim = (restore || normalReleased) && !handoff && mouse.focused()
 			&& nextAction(false, releasedByWheel, mouse.screenOpen(), mouse.grabbed()) == Action.GRAB;
 		nativeOwned = false;
 		ownedWindow = 0L;

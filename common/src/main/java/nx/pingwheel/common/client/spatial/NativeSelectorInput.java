@@ -24,13 +24,20 @@ public final class NativeSelectorInput {
 	}
 
 	private final Sink sink;
+	private final double inputScale;
 	private boolean owned;
 	private Frame frame;
 	private boolean primed;
 	private double lastX;
 	private double lastY;
 
-	public NativeSelectorInput(Sink sink) { this.sink = Objects.requireNonNull(sink); }
+	public NativeSelectorInput(Sink sink) { this(sink, 1.0); }
+	public NativeSelectorInput(Sink sink, double inputScale) {
+		this.sink = Objects.requireNonNull(sink);
+		if (!Double.isFinite(inputScale) || inputScale <= 0.0)
+			throw new IllegalArgumentException("input scale must be finite and positive");
+		this.inputScale = inputScale;
+	}
 
 	/** Call after open or any ownership/cursor warp; the first accepted position has zero travel. */
 	public void open() { owned = true; rePrime(); }
@@ -57,8 +64,8 @@ public final class NativeSelectorInput {
 		if (!owned || window != current.window() || !current.focused() || current.grabbed() || !current.nativeOwned()) return false;
 		if (!Double.isFinite(x) || !Double.isFinite(y)) { primed = false; return true; }
 		if (!primed) { lastX = x; lastY = y; primed = true; return true; }
-		double dx = (x - lastX) * current.guiWidth() / current.windowWidth();
-		double dy = (y - lastY) * current.guiHeight() / current.windowHeight();
+		double dx = (x - lastX) * inputScale * current.guiWidth() / current.windowWidth();
+		double dy = (y - lastY) * inputScale * current.guiHeight() / current.windowHeight();
 		lastX = x; lastY = y;
 		if (dx != 0.0 || dy != 0.0) sink.moveGui(dx, dy, nowMillis);
 		return true;

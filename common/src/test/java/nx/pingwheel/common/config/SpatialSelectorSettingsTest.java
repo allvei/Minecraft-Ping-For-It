@@ -529,6 +529,59 @@ class SpatialSelectorSettingsTest {
 		assertTrue(canonical.inventorySelectionStayOpenEnabled());
 	}
 
+	@Test
+	void mouseSensitivityDefaultsClampsAndFreezesIntoTheSnapshot() {
+		var settings = new SpatialSelectorSettings();
+		assertEquals(SpatialSelectorSettings.DEFAULT_MOUSE_SENSITIVITY, settings.getMouseSensitivity());
+		assertEquals(SpatialSelectorSettings.DEFAULT_MOUSE_SENSITIVITY, settings.snapshot().mouseSensitivity());
+		assertEquals(1.0, settings.snapshot().mouseSensitivityScale());
+
+		for (String json : List.of("{}", "{\"mouseSensitivity\":null}")) {
+			var loaded = new Gson().fromJson(json, SpatialSelectorSettings.class);
+			loaded.validate();
+			assertEquals(SpatialSelectorSettings.DEFAULT_MOUSE_SENSITIVITY, loaded.getMouseSensitivity(), json);
+		}
+
+		settings.setMouseSensitivity(45);
+		var frozen = settings.snapshot();
+		settings.setMouseSensitivity(SpatialSelectorSettings.MIN_MOUSE_SENSITIVITY - 1);
+		assertEquals(SpatialSelectorSettings.MIN_MOUSE_SENSITIVITY, settings.getMouseSensitivity());
+		settings.setMouseSensitivity(SpatialSelectorSettings.MAX_MOUSE_SENSITIVITY + 1);
+		assertEquals(SpatialSelectorSettings.MAX_MOUSE_SENSITIVITY, settings.getMouseSensitivity());
+		assertEquals(45, frozen.mouseSensitivity());
+		assertEquals(0.45, frozen.mouseSensitivityScale());
+	}
+
+	@Test
+	void cursorOverrideDefaultsEnabledAndFreezesIntoTheSnapshot() {
+		var settings = new SpatialSelectorSettings();
+		assertTrue(settings.isCursorOverride());
+		var frozen = settings.snapshot();
+		settings.setCursorOverride(false);
+		assertFalse(settings.isCursorOverride());
+		assertTrue(frozen.cursorOverride());
+		assertFalse(settings.snapshot().cursorOverride());
+	}
+
+	@Test
+	void previousSnapshotConstructorFormsDefaultTheMouseSensitivity() {
+		for (SpatialSelectorSettings.Snapshot previous : List.of(
+			new SpatialSelectorSettings.Snapshot(18, 50, 180, 55, false, 500, true, false),
+			new SpatialSelectorSettings.Snapshot(18, 50, 180, 55, false, 500, true, false, 25),
+			new SpatialSelectorSettings.Snapshot(18, 50, 180, 55, false, 500, true, false, 25,
+				new BigDecimal("2"), 64, 25, true, true, 100,
+				new BigDecimal("0.475"), new BigDecimal("0.825"), true))) {
+			assertEquals(SpatialSelectorSettings.DEFAULT_MOUSE_SENSITIVITY, previous.mouseSensitivity());
+			assertEquals(1.0, previous.mouseSensitivityScale());
+		}
+
+		var canonical = new SpatialSelectorSettings.Snapshot(18, 50, 180, 55,
+			false, 500, true, false, 25, new BigDecimal("2"), 64, 25, true, true, 100,
+			new BigDecimal("0.475"), new BigDecimal("0.825"), true, 45);
+		assertEquals(45, canonical.mouseSensitivity());
+		assertEquals(0.45, canonical.mouseSensitivityScale());
+	}
+
 	private static SpatialSelectorSettings explicitSettings() {
 		return new Gson().fromJson("""
 			{"deadzone":28,"stroke":70,"dwellMillis":200,"rootDistance":90,

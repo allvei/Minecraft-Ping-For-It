@@ -860,6 +860,8 @@ public class SettingsScreen extends OptionsSubScreen {
 			case SPATIAL_DEADZONE -> this.getSpatialDeadzoneOption();
 			case SPATIAL_STROKE -> this.getSpatialStrokeOption();
 			case SPATIAL_DWELL_MILLIS -> this.getSpatialDwellOption();
+			case SPATIAL_MOUSE_SENSITIVITY -> this.getSpatialMouseSensitivityOption();
+			case SPATIAL_CURSOR_OVERRIDE -> this.getSpatialCursorOverrideOption();
 			case SPATIAL_HOVER_ENABLED -> this.getSpatialHoverEnabledOption();
 			case SPATIAL_HOVER_MILLIS -> this.getSpatialHoverMillisOption();
 			case SPATIAL_CONTENT_INTENT_ENABLED -> this.getSpatialContentIntentEnabledOption();
@@ -2877,6 +2879,21 @@ public class SettingsScreen extends OptionsSubScreen {
 		return OptionUtils.ofInt(text.getKey(), MIN_DWELL_MILLIS, MAX_DWELL_MILLIS, DWELL_MILLIS_STEP,
 			value -> text.get(LanguageUtils.UNIT_MILLISECONDS.get(value)),
 			() -> text.path("tooltip").get(), selector::getDwellMillis, selector::setDwellMillis);
+	}
+
+	private OptionInstance<Integer> getSpatialMouseSensitivityOption() {
+		SpatialSelectorSettings selector = config.getSpatialSelector();
+		final var text = LanguageUtils.settings("spatial_selector").path("mouse_sensitivity");
+		return OptionUtils.ofInt(text.getKey(), MIN_MOUSE_SENSITIVITY, MAX_MOUSE_SENSITIVITY, MOUSE_SENSITIVITY_STEP,
+			value -> text.get(LanguageUtils.UNIT_PERCENT.get(value)),
+			() -> text.path("tooltip").get(), selector::getMouseSensitivity, selector::setMouseSensitivity);
+	}
+
+	private OptionInstance<Boolean> getSpatialCursorOverrideOption() {
+		SpatialSelectorSettings selector = config.getSpatialSelector();
+		final var text = LanguageUtils.settings("spatial_selector").path("cursor_override");
+		return OptionUtils.ofBool(text.getKey(), selector::isCursorOverride, selector::setCursorOverride,
+			() -> text.path("tooltip").get());
 	}
 
 	private OptionInstance<Boolean> getSpatialHoverEnabledOption() {

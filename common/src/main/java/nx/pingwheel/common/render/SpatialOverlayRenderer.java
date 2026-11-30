@@ -197,7 +197,16 @@ public final class SpatialOverlayRenderer {
 	 */
 	public record Style(int opacityPercent, int targetOpacityPercent, double optionTextScale, double inventoryTextScale,
 		double rootDistance, double submenuRadiusScale, boolean showTrail, boolean reduceMotion,
-		int trailLength, int trailOpacityPercent, double inventoryMaxWidthFraction, double inventoryMaxHeightFraction) {
+		int trailLength, int trailOpacityPercent, double inventoryMaxWidthFraction, double inventoryMaxHeightFraction,
+		boolean systemCursor) {
+
+		/** Compatibility form; the hidden virtual pointer remains visible. */
+		public Style(int opacityPercent, int targetOpacityPercent, double optionTextScale, double inventoryTextScale,
+			double rootDistance, double submenuRadiusScale, boolean showTrail, boolean reduceMotion,
+			int trailLength, int trailOpacityPercent, double inventoryMaxWidthFraction, double inventoryMaxHeightFraction) {
+			this(opacityPercent, targetOpacityPercent, optionTextScale, inventoryTextScale, rootDistance, submenuRadiusScale,
+				showTrail, reduceMotion, trailLength, trailOpacityPercent, inventoryMaxWidthFraction, inventoryMaxHeightFraction, false);
+		}
 
 		/** Compatibility form; native holds supply their frozen inventory proportions explicitly. */
 		public Style(int opacityPercent, int targetOpacityPercent, double optionTextScale, double inventoryTextScale,
@@ -309,10 +318,20 @@ public final class SpatialOverlayRenderer {
 			int targetFontPercent, double rootDistance, double submenuRadiusScale,
 			boolean showTrail, boolean reduceMotion, int trailLength, int trailOpacityPercent,
 			double inventoryMaxWidthFraction, double inventoryMaxHeightFraction) {
+			return fromLegacyFontSizes(opacityPercent, targetOpacityPercent, optionFontPercent, targetFontPercent,
+				rootDistance, submenuRadiusScale, showTrail, reduceMotion, trailLength, trailOpacityPercent,
+				inventoryMaxWidthFraction, inventoryMaxHeightFraction, false);
+		}
+
+		/** Native full form including whether the visible system cursor replaces the virtual pointer. */
+		public static Style fromLegacyFontSizes(int opacityPercent, int targetOpacityPercent, int optionFontPercent,
+			int targetFontPercent, double rootDistance, double submenuRadiusScale,
+			boolean showTrail, boolean reduceMotion, int trailLength, int trailOpacityPercent,
+			double inventoryMaxWidthFraction, double inventoryMaxHeightFraction, boolean systemCursor) {
 			return new Style(opacityPercent, targetOpacityPercent,
 				WheelLabelLayout.BASE_TEXT_SCALE * optionFontPercent / 100.0,
 				targetFontPercent / 100.0, rootDistance, submenuRadiusScale, showTrail, reduceMotion, trailLength, trailOpacityPercent,
-				inventoryMaxWidthFraction, inventoryMaxHeightFraction);
+				inventoryMaxWidthFraction, inventoryMaxHeightFraction, systemCursor);
 		}
 	}
 
@@ -936,7 +955,7 @@ public final class SpatialOverlayRenderer {
 					displayed = new SpatialOverlayTransitions.State<>(state.key(),
 						viewport == null && state.present() ? centerX + viewX : displayed.x(),
 						viewport == null && state.present() ? centerY + viewY : displayed.y(),
-						state.scale(), state.alpha(), state.present(), new ChromePaint(chrome.snapshot(), hidePointer),
+						state.scale(), state.alpha(), state.present(), new ChromePaint(chrome.snapshot(), hidePointer || style.systemCursor()),
 						state.backgroundAlpha());
 				}
 				if (state.present() && state.data() instanceof RowPaint row && row.selected())

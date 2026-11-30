@@ -736,13 +736,16 @@ ownership is separate from that entitlement: it neither establishes nor
 preserves ownership of the vanilla grab.
 
 While the selector owns input for its current window — ownership is active,
-the window is focused, and the mouse is not grabbed — it owns that window's
-native disabled cursor mode: the physical pointer is hidden and confined, and
-the selector receives continuous unbounded virtual cursor positions. The
-vanilla mouse-grab flag remains false, so camera look remains isolated. The
-selector draws its own virtual pointer and derives its owned GUI deltas from
-scaled successive changes of those virtual positions, with camera sensitivity
-never applied. The native mode transition, its virtual-coordinate reset, and
+the window is focused, and the mouse is not grabbed — its cursor mode depends on
+the held gesture's frozen cursor-override choice. With override enabled, it owns
+that window's native disabled cursor mode: the physical pointer is hidden and
+confined, and the selector receives continuous unbounded virtual cursor
+positions. With override disabled, it uses the ordinary visible released cursor
+like a menu, bounded by the window. In either mode the vanilla mouse-grab flag
+remains false, so camera look remains isolated. With override enabled the selector draws its own virtual pointer; with it
+disabled the visible system cursor replaces that pointer. In either mode it
+derives owned GUI deltas from scaled successive changes of those positions by
+the frozen mouse-sensitivity multiplier; camera sensitivity is never applied. The native mode transition, its virtual-coordinate reset, and
 grab, focus, window and scale handoffs are primed so the selector's first
 samples contribute no artificial travel; no per-frame recenter or reset
 occurs. Raw mouse-button press and release edges continue to reach the

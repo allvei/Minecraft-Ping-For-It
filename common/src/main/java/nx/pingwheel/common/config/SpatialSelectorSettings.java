@@ -38,6 +38,12 @@ public final class SpatialSelectorSettings {
 	public static final int DEFAULT_DWELL_MILLIS = ConfigDefaults.Client.SpatialSelector.DWELL_MILLIS;
 	public static final int DWELL_MILLIS_STEP = 10;
 
+	/** Percentage applied to owned pointer movement before it becomes GUI travel. */
+	public static final int MIN_MOUSE_SENSITIVITY = 10;
+	public static final int MAX_MOUSE_SENSITIVITY = 200;
+	public static final int DEFAULT_MOUSE_SENSITIVITY = ConfigDefaults.Client.SpatialSelector.MOUSE_SENSITIVITY;
+	public static final int MOUSE_SENSITIVITY_STEP = 5;
+
 	/** Visual root-node distance, independent from every gesture threshold. */
 	public static final int MIN_ROOT_DISTANCE = 32;
 	public static final int MAX_ROOT_DISTANCE = 120;
@@ -99,6 +105,8 @@ public final class SpatialSelectorSettings {
 	private int deadzone = ConfigDefaults.Client.SpatialSelector.DEADZONE;
 	private int stroke = ConfigDefaults.Client.SpatialSelector.STROKE;
 	private int dwellMillis = ConfigDefaults.Client.SpatialSelector.DWELL_MILLIS;
+	private int mouseSensitivity = ConfigDefaults.Client.SpatialSelector.MOUSE_SENSITIVITY;
+	private boolean cursorOverride = ConfigDefaults.Client.SpatialSelector.CURSOR_OVERRIDE;
 	private int rootDistance = ConfigDefaults.Client.SpatialSelector.ROOT_DISTANCE;
 	private @Nullable BigDecimal submenuRadiusScale = ConfigDefaults.Client.SpatialSelector.SUBMENU_RADIUS_SCALE;
 	private @Nullable BigDecimal inventoryMaxWidthFraction = ConfigDefaults.Client.SpatialSelector.INVENTORY_MAX_WIDTH_FRACTION;
@@ -120,6 +128,7 @@ public final class SpatialSelectorSettings {
 		deadzone = clampDeadzone(deadzone);
 		stroke = clampStroke(stroke);
 		dwellMillis = clampDwellMillis(dwellMillis);
+		mouseSensitivity = clampMouseSensitivity(mouseSensitivity);
 		rootDistance = clampRootDistance(rootDistance);
 		submenuRadiusScale = clampSubmenuRadiusScale(submenuRadiusScale);
 		inventoryMaxWidthFraction = clampInventoryMaxWidthFraction(inventoryMaxWidthFraction);
@@ -134,6 +143,7 @@ public final class SpatialSelectorSettings {
 	public void setDeadzone(int value) { deadzone = clampDeadzone(value); }
 	public void setStroke(int value) { stroke = clampStroke(value); }
 	public void setDwellMillis(int value) { dwellMillis = clampDwellMillis(value); }
+	public void setMouseSensitivity(int value) { mouseSensitivity = clampMouseSensitivity(value); }
 	public void setRootDistance(int value) { rootDistance = clampRootDistance(value); }
 	public void setSubmenuRadiusScale(@Nullable BigDecimal value) { submenuRadiusScale = clampSubmenuRadiusScale(value); }
 	public void setInventoryMaxWidthFraction(@Nullable BigDecimal value) { inventoryMaxWidthFraction = clampInventoryMaxWidthFraction(value); }
@@ -158,6 +168,10 @@ public final class SpatialSelectorSettings {
 
 	public static int clampDwellMillis(int value) {
 		return Math.clamp(value, MIN_DWELL_MILLIS, MAX_DWELL_MILLIS);
+	}
+
+	public static int clampMouseSensitivity(int value) {
+		return Math.clamp(value, MIN_MOUSE_SENSITIVITY, MAX_MOUSE_SENSITIVITY);
 	}
 
 	public static int clampRootDistance(int value) {
@@ -216,7 +230,7 @@ public final class SpatialSelectorSettings {
 			contentIntentEnabled, gestureSkipHoldEnabled, clampGestureSkipHoldMillis(gestureSkipHoldMillis),
 			clampInventoryMaxWidthFraction(inventoryMaxWidthFraction),
 			clampInventoryMaxHeightFraction(inventoryMaxHeightFraction),
-			inventorySelectionStayOpenEnabled);
+			inventorySelectionStayOpenEnabled, clampMouseSensitivity(mouseSensitivity), cursorOverride);
 	}
 
 	public record Snapshot(int deadzone, int stroke, int dwellMillis, int rootDistance,
@@ -225,7 +239,41 @@ public final class SpatialSelectorSettings {
 		BigDecimal submenuRadiusScale, int trailLength, int trailOpacity,
 		boolean contentIntentEnabled, boolean gestureSkipHoldEnabled, int gestureSkipHoldMillis,
 		BigDecimal inventoryMaxWidthFraction, BigDecimal inventoryMaxHeightFraction,
-		boolean inventorySelectionStayOpenEnabled) {
+		boolean inventorySelectionStayOpenEnabled, int mouseSensitivity, boolean cursorOverride) {
+
+		/** Multiplier applied to owned pointer movement before GUI travel. */
+		public double mouseSensitivityScale() { return mouseSensitivity / 100.0; }
+
+		/** Previous snapshot forms retain cursor capture override. */
+		public Snapshot(int deadzone, int stroke, int dwellMillis, int rootDistance,
+			boolean hoverEnabled, int hoverMillis,
+			boolean showTrail, boolean reduceMotion, int preciseCapturePeriodTicks,
+			BigDecimal submenuRadiusScale, int trailLength, int trailOpacity,
+			boolean contentIntentEnabled, boolean gestureSkipHoldEnabled, int gestureSkipHoldMillis,
+			BigDecimal inventoryMaxWidthFraction, BigDecimal inventoryMaxHeightFraction,
+			boolean inventorySelectionStayOpenEnabled, int mouseSensitivity) {
+			this(deadzone, stroke, dwellMillis, rootDistance, hoverEnabled,
+				hoverMillis, showTrail, reduceMotion, preciseCapturePeriodTicks, submenuRadiusScale,
+				trailLength, trailOpacity, contentIntentEnabled, gestureSkipHoldEnabled, gestureSkipHoldMillis,
+				inventoryMaxWidthFraction, inventoryMaxHeightFraction, inventorySelectionStayOpenEnabled,
+				mouseSensitivity, ConfigDefaults.Client.SpatialSelector.CURSOR_OVERRIDE);
+		}
+
+		/** Previous snapshot forms retain the default pointer sensitivity. */
+		public Snapshot(int deadzone, int stroke, int dwellMillis, int rootDistance,
+			boolean hoverEnabled, int hoverMillis,
+			boolean showTrail, boolean reduceMotion, int preciseCapturePeriodTicks,
+			BigDecimal submenuRadiusScale, int trailLength, int trailOpacity,
+			boolean contentIntentEnabled, boolean gestureSkipHoldEnabled, int gestureSkipHoldMillis,
+			BigDecimal inventoryMaxWidthFraction, BigDecimal inventoryMaxHeightFraction,
+			boolean inventorySelectionStayOpenEnabled) {
+			this(deadzone, stroke, dwellMillis, rootDistance, hoverEnabled,
+				hoverMillis, showTrail, reduceMotion, preciseCapturePeriodTicks, submenuRadiusScale,
+				trailLength, trailOpacity, contentIntentEnabled, gestureSkipHoldEnabled, gestureSkipHoldMillis,
+				inventoryMaxWidthFraction, inventoryMaxHeightFraction, inventorySelectionStayOpenEnabled,
+				ConfigDefaults.Client.SpatialSelector.MOUSE_SENSITIVITY,
+				ConfigDefaults.Client.SpatialSelector.CURSOR_OVERRIDE);
+		}
 
 		/** Previous snapshot forms keep inventory selection closed after the first release. */
 		public Snapshot(int deadzone, int stroke, int dwellMillis, int rootDistance,

@@ -75,6 +75,18 @@ class SpatialSelectorSettingsLocalizationTest {
 		assertEquals("手势跳过长按", nonBlank(read("zh_cn"), "zh_cn", "settings.pingforit.spatial_selector.gesture_skip_hold_enabled"));
 	}
 
+
+	@Test void mouseSensitivityIsLocalizedInEveryBundledLocale() throws IOException {
+		for (String locale : LOCALES) {
+			JsonObject json = read(locale);
+			String key = "settings.pingforit.spatial_selector.mouse_sensitivity";
+			String label = nonBlank(json, locale, key);
+			String tooltip = nonBlank(json, locale, key + ".tooltip");
+			assertEquals(1, label.split("%s", -1).length - 1, "numeric label has exactly one value slot: " + locale);
+			assertFalse(tooltip.contains("%"));
+		}
+	}
+
 	@Test
 	void contentIntentKeysExistInEveryBundledLocaleWithoutStaleVariants() throws IOException {
 		Set<String> expected = Set.of(LABEL_KEY, TOOLTIP_KEY);

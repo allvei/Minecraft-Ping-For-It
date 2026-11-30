@@ -248,4 +248,20 @@ class NativeSelectorInputTest {
 		input.release();
 		assertFalse(input.onScroll(7, 0, 1, frame, 5));
 	}
+
+	@Test
+	void configuredInputScaleAdjustsOwnedGuiTravelAndRejectsInvalidScales() {
+		Sink sink = new Sink();
+		var frame = frame(1200, 600, true, false);
+		var input = new NativeSelectorInput(sink, 0.5);
+		input.open();
+		input.prime(600, 400, frame);
+		input.onMove(7, 640, 360, frame, 1);
+		assertEquals(List.of(new SpatialController.Point(10, -10)), sink.moves);
+
+		for (double scale : List.of(0.0, -0.5, Double.NaN, Double.POSITIVE_INFINITY)) {
+			assertThrows(IllegalArgumentException.class, () -> new NativeSelectorInput(sink, scale));
+		}
+	}
+
 }

@@ -80,4 +80,17 @@ class GestureSkipHoldTest {
 		assertTrue(gesture.eligible(20075));
 		assertEquals(List.of(new GestureSkipHold.Sample(30, 0, 20010)), gesture.take().samples());
 	}
+
+	@Test void configuredInputScaleAdjustsNetDisplacementAndStoredTrajectory() {
+		var gesture = new GestureSkipHold(); gesture.begin(100, 75, 10, 0.5);
+		gesture.onMove(1, 100, 100, GRABBED, 100);
+		gesture.onMove(1, 160, 100, GRABBED, 110);
+		assertTrue(gesture.eligible(175));
+		assertEquals(List.of(new GestureSkipHold.Sample(15, 0, 110)), gesture.take().samples());
+
+		for (double scale : List.of(0.0, -0.5, Double.NaN, Double.POSITIVE_INFINITY)) {
+			assertThrows(IllegalArgumentException.class, () -> gesture.begin(0, 75, 24, scale));
+		}
+	}
+
 }

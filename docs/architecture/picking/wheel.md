@@ -168,14 +168,15 @@ never change gesture thresholds or selection.
 
 While the active menu's focused entry is an enabled action or branch that is
 neither Back nor reserved, the crosshair is hidden and that entry's node
-follows the pointer: the node stays on the ray from the menu origin through
-the hidden pointer, so the circle center, the pointer and the node stay
-collinear, and a connector line joins the center circle's boundary to the near
-edge of the node's actual scaled title frame only when the frame leaves an
-uncovered segment between it and the circle. The node's radial distance eases
-with the existing transition and reduced motion, and a return to rest uses
-that same transition. Focus alone qualifies the entry — whether it is a branch
-awaiting its dwell or turn entry, or an action a release would commit — with
+follows the pointer. Focus continues the entry's existing node rather than
+spawning a replacement: radial distance and direction ease continuously from
+that node's displayed pose, so the circle center, the pointer and the node
+become collinear as the angular transition converges. A connector line joins
+the center circle's boundary to the near edge of the node's actual scaled
+title frame only when the frame leaves an uncovered segment between it and
+the circle. A return to rest uses that same continuous transition. Focus alone
+qualifies the entry — whether it is a branch awaiting its dwell or turn entry,
+or an action a release would commit — with
 no fully elapsed timer needed. Only the active menu's own node, successfully
 painted with at least part of its actual scaled title frame visible in the
 viewport, can hide the crosshair or acknowledge its focused choice: a Precise

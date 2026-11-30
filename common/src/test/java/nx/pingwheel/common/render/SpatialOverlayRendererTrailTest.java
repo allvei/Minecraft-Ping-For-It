@@ -35,10 +35,10 @@ class SpatialOverlayRendererTrailTest {
 			return (SpatialOverlayRenderer.TrailPaint) paints.stream().filter(s -> s.data() instanceof SpatialOverlayRenderer.TrailPaint).findFirst().orElseThrow().data();
 		}
 		SpatialOverlayTransitions.State<SpatialOverlayRenderer.VisualKey, SpatialOverlayRenderer.Paint> follower(boolean present) {
-			return paints.stream().filter(s -> s.present() == present && s.key().kind().equals("follow")).findFirst().orElseThrow();
+			return paints.stream().filter(s -> s.present() == present && s.data() instanceof SpatialOverlayRenderer.NodePaint node && node.follower() != null).findFirst().orElseThrow();
 		}
 		SpatialOverlayTransitions.State<SpatialOverlayRenderer.VisualKey, SpatialOverlayRenderer.Paint> follower(String entry, boolean present) {
-			return paints.stream().filter(s -> s.present() == present && s.key().kind().equals("follow") && s.key().entry().equals(entry))
+			return paints.stream().filter(s -> s.present() == present && s.data() instanceof SpatialOverlayRenderer.NodePaint node && node.follower() != null && s.key().entry().equals(entry))
 				.findFirst().orElseThrow();
 		}
 		SpatialOverlayTransitions.State<SpatialOverlayRenderer.VisualKey, SpatialOverlayRenderer.Paint> trailState() {
@@ -95,7 +95,9 @@ class SpatialOverlayRendererTrailTest {
 		c.movePhysical(0, -90, 1); frame(s, c, painter, style(true, 16, 50), 1, VIEW, null);
 		var before = s.trailPoints();
 		c.movePhysical(90, 90, 2); frame(s, c, painter, style(false, 16, 50), 2, VIEW, null);
-		assertFalse(painter.hidden()); assertFalse(s.paintedChoiceIds().contains("b")); assertEquals(before, s.trailPoints());
+		assertTrue(painter.hidden(), "the reused focused node is already visible");
+		assertTrue(s.paintedChoiceIds().contains("b"));
+		assertEquals(before, s.trailPoints());
 		frame(s, c, painter, style(false, 16, 50), 2 + D / 2, VIEW, null);
 		var endpoint = s.trailPoints().getLast(); var pose = actual(painter.follower(true), VIEW);
 		assertEquals(p((before.getLast().x() + pose.x()) / 2, (before.getLast().y() + pose.y()) / 2), endpoint);
@@ -199,7 +201,7 @@ class SpatialOverlayRendererTrailTest {
 		assertTrue(painter.paints.stream().noneMatch(state -> state.data() instanceof SpatialOverlayRenderer.TrailPaint));
 	}
 
-	@Test void actualOffscreenFollowerCannotSampleEvenWhenSubmissionSucceedsAndConfinedTargetIsVisible() {
+	@Test void continuousAngularRetargetDoesNotOvershootOffscreen() {
 		var child = SpatialMenu.of("intent", SpatialMenu.Choice.leaf("a", "a", "a"),
 			SpatialMenu.Choice.leaf("b", "b", "b"), SpatialMenu.Choice.leaf("c", "c", "c"));
 		var c = new SpatialController(SpatialMenu.of("root", SpatialMenu.Choice.branch("intent", "intent", child).withSector(90, 35)),
@@ -211,13 +213,11 @@ class SpatialOverlayRendererTrailTest {
 		frame(s, c, painter, style(false, 32, 50), 0, view, null);
 		frame(s, c, painter, style(false, 32, 50), D, view, null);
 		frame(s, c, painter, style(false, 32, 50), D * 2, view, null);
-		var prior = s.trailPoints();
 		double dx = Math.sin(Math.toRadians(175)) * 80, dy = -Math.cos(Math.toRadians(175)) * 80;
 		c.movePhysical(dx - 115, dy - 119, 3);
-		frame(s, c, painter, style(false, 32, 50), D * 2 + 16_000_000L, view, null);
-		assertTrue(painter.follower(true).y() > 260, "actual intermediate pose is wholly beyond the viewport");
-		assertEquals(prior, s.trailPoints(), "successful offscreen draw adds no follower sample or raw pointer substitute");
-		assertFalse(painter.hidden()); assertEquals(0, painter.connectors); assertFalse(s.paintedChoiceIds().contains("c"));
+		frame(s, c, painter, style(false, 32, 50), D * 2 + 24_000_000L, view, null);
+		assertTrue(painter.follower(true).y() <= 240, "continuous retarget overshoots the viewport: y=" + painter.follower(true).y());
+		assertTrue(painter.hidden()); assertTrue(s.paintedChoiceIds().contains("c"));
 		frame(s, c, painter, style(false, 32, 50), D * 2 + 80_000_000L, view, null);
 		assertTrue(painter.hidden()); assertEquals(actual(painter.follower(true), view), s.trailPoints().getLast());
 	}
@@ -290,8 +290,8 @@ class SpatialOverlayRendererTrailTest {
 		frame(s, c, painter, style(false, 32, 50), switched + D / 2, VIEW, null);
 		assertEquals(paintedB, actual(painter.follower("b", false), VIEW), "B's departing pose freezes at the displayed pose");
 		assertEquals(committed, s.trailPoints(), "same-clock release does not jump to B's departing pose");
-		assertNotEquals(actual(painter.follower("a", false), VIEW), s.trailPoints().getLast(),
-			"the outgoing A duplicate never owns the departing sample");
+		assertEquals(1, painter.paints.stream().filter(state -> state.data() instanceof SpatialOverlayRenderer.NodePaint node
+			&& node.choice().id().equals("a")).count(), "A never gains a duplicate node");
 	}
 
 	@Test void releasedUnfinishedHandoffKeepsDetachedTrailOriginAcrossGuiResize() {

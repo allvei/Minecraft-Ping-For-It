@@ -1152,7 +1152,7 @@ public final class SpatialOverlayRenderer {
 					double dx = snapshot.pointer().x() - menu.origin().x();
 					double dy = snapshot.pointer().y() - menu.origin().y();
 					double distance = Math.hypot(dx, dy);
-					targets.add(new SpatialOverlayTransitions.Target<>(new VisualKey("follow", menu.menuId(), choice.id()),
+					targets.add(new SpatialOverlayTransitions.Target<>(new VisualKey("node", menu.menuId(), choice.id()),
 						centerX + snapshot.pointer().x(), centerY + snapshot.pointer().y(), NODE_FOCUSED_SCALE, alpha,
 						homeX, homeY, paint, new SpatialOverlayTransitions.Ray(menuX, menuY, dx / distance, dy / distance),
 						boxCoverage));

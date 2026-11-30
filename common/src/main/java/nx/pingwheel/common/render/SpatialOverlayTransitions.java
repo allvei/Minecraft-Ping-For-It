@@ -19,7 +19,7 @@ import java.util.Set;
  */
 public final class SpatialOverlayTransitions<K, V> {
 
-	/** A current ray, never angle-eased: only distance along it is animated. */
+	/** The current target ray; radius and direction both retain continuous motion. */
 	public record Ray(double originX, double originY, double unitX, double unitY) {
 		public Ray {
 			if (!Double.isFinite(originX) || !Double.isFinite(originY)
@@ -75,6 +75,41 @@ public final class SpatialOverlayTransitions<K, V> {
 	private record Pose(double x, double y, double scale, double alpha, double backgroundAlpha) {}
 
 	private final class Node {
+		/** Shared polar channel timing; continuous retargets use bounded exponential progress. */
+		private final class PolarChannel {
+			double from;
+			double to;
+			long began;
+			long sampled;
+
+			void enter(double start, double target, long now, boolean reduceMotion) {
+				from = reduceMotion ? target : start;
+				to = target;
+				began = sampled = now;
+			}
+
+			void retarget(double current, double target, long now, boolean reduceMotion) {
+				if (reduceMotion) {
+					from = target;
+					to = target;
+					began = now;
+				} else if (target != to) {
+					// Continuous moving targets must make time-based progress even when
+					// every frame retargets a finite smoothstep near its zero slope.
+					double fraction = 1.0 - Math.exp(-3.0 * Math.min(1.0, elapsed(now, sampled) / durationNanos));
+					from = lerp(current, target, fraction);
+					to = target;
+					began = now;
+				}
+				sampled = now;
+			}
+
+			double at(long now) {
+				double fraction = Math.min(1.0, elapsed(now, began) / durationNanos);
+				return lerp(from, to, fraction * fraction * (3.0 - 2.0 * fraction));
+			}
+		}
+
 		Pose from;
 		Pose to;
 		long began;
@@ -83,10 +118,8 @@ public final class SpatialOverlayTransitions<K, V> {
 		double entryY;
 		V data;
 		Ray ray;
-		double radiusFrom;
-		double radiusTo;
-		long radiusBegan;
-		long radiusSampled;
+		final PolarChannel radius = new PolarChannel();
+		final PolarChannel angle = new PolarChannel();
 
 		Node(Target<K, V> target, long now, boolean reduceMotion) {
 			to = pose(target);
@@ -94,11 +127,8 @@ public final class SpatialOverlayTransitions<K, V> {
 				target.scale() * appearanceScale, 0.0, 0.0);
 			began = now;
 			updateData(target);
-			ray = target.ray();
-			if (ray != null) {
-				radiusTo = distance(target.x(), target.y(), ray);
-				radiusFrom = reduceMotion ? radiusTo : distance(target.entryX(), target.entryY(), ray);
-				radiusBegan = radiusSampled = now;
+			if (target.ray() != null) {
+				enterRay(target, now, reduceMotion, target.entryX(), target.entryY());
 			}
 		}
 
@@ -119,36 +149,44 @@ public final class SpatialOverlayTransitions<K, V> {
 		Pose at(long now) {
 			Pose visual = visualAt(now);
 			if (ray == null) return visual;
-			double radius = radiusAt(now);
-			return new Pose(ray.originX() + ray.unitX() * radius, ray.originY() + ray.unitY() * radius,
+			double distance = radius.at(now);
+			double direction = angle.at(now);
+			return new Pose(ray.originX() + Math.cos(direction) * distance, ray.originY() + Math.sin(direction) * distance,
 				visual.scale(), visual.alpha(), visual.backgroundAlpha());
 		}
 
-		double radiusAt(long now) {
-			double fraction = Math.min(1.0, elapsed(now, radiusBegan) / durationNanos);
-			return lerp(radiusFrom, radiusTo, fraction * fraction * (3.0 - 2.0 * fraction));
+		void enterRay(Target<K, V> target, long now, boolean reduceMotion, double startX, double startY) {
+			ray = target.ray();
+			double targetDirection = angle(ray);
+			double startDistance = distance(startX, startY, ray);
+			double startDirection = startDistance > 1.0e-9 ? angle(startX, startY, ray) : targetDirection;
+			radius.enter(startDistance, distance(target.x(), target.y(), ray), now, reduceMotion);
+			angle.enter(startDirection, nearestAngle(targetDirection, startDirection), now, reduceMotion);
+		}
+
+		void retargetRay(Target<K, V> target, long now, boolean reduceMotion) {
+			Ray nextRay = target.ray();
+			Pose displayed = at(now);
+			if (ray == null) {
+				from = new Pose(0.0, 0.0, displayed.scale(), displayed.alpha(), displayed.backgroundAlpha());
+				to = from;
+				enterRay(target, now, reduceMotion, displayed.x(), displayed.y());
+				return;
+			}
+
+			double currentDistance = distance(displayed.x(), displayed.y(), nextRay);
+			double currentDirection = currentDistance > 1.0e-9
+				? angle(displayed.x(), displayed.y(), nextRay) : angle(nextRay);
+			double targetDirection = nearestAngle(angle(nextRay), currentDirection);
+			radius.retarget(currentDistance, distance(target.x(), target.y(), nextRay), now, reduceMotion);
+			angle.retarget(currentDirection, targetDirection, now, reduceMotion);
+			ray = nextRay;
 		}
 
 		void retarget(Target<K, V> target, long now, boolean reduceMotion) {
 			Ray nextRay = target.ray();
 			if (nextRay != null) {
-				double current = ray == null ? distance(at(now).x(), at(now).y(), nextRay) : radiusAt(now);
-				double next = distance(target.x(), target.y(), nextRay);
-				if (ray == null) {
-					Pose displayed = at(now);
-					from = new Pose(0.0, 0.0, displayed.scale(), displayed.alpha(), displayed.backgroundAlpha());
-					to = from;
-				}
-				if (reduceMotion || ray == null || next != radiusTo) {
-					// Continuous moving targets must make time-based progress even when
-					// every frame retargets a finite smoothstep near its zero slope.
-					double fraction = 1.0 - Math.exp(-3.0 * Math.min(1.0, elapsed(now, radiusSampled) / durationNanos));
-					radiusFrom = reduceMotion ? next : lerp(current, next, fraction);
-					radiusTo = next;
-					radiusBegan = now;
-				}
-				radiusSampled = now;
-				ray = nextRay;
+				retargetRay(target, now, reduceMotion);
 			} else if (ray != null) {
 				from = at(now);
 				to = from;
@@ -331,6 +369,19 @@ public final class SpatialOverlayTransitions<K, V> {
 
 	private static double distance(double x, double y, Ray ray) {
 		return Math.hypot(x - ray.originX(), y - ray.originY());
+	}
+
+	private static double angle(double x, double y, Ray ray) {
+		return Math.atan2(y - ray.originY(), x - ray.originX());
+	}
+
+	private static double angle(Ray ray) {
+		return Math.atan2(ray.unitY(), ray.unitX());
+	}
+
+	private static double nearestAngle(double angle, double reference) {
+		double difference = angle - reference;
+		return reference + Math.atan2(Math.sin(difference), Math.cos(difference));
 	}
 
 	private static double elapsed(long now, long began) {

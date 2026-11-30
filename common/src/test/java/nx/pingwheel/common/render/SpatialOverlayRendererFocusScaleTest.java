@@ -111,17 +111,25 @@ class SpatialOverlayRendererFocusScaleTest {
 		assertEquals(SpatialOverlayRenderer.NODE_SCALE, painter.present("leaf").state().scale(), 1.0e-9,
 			"deadzone focus keeps the resting scale");
 
+		double restingX = painter.present("leaf").state().x();
+		double restingY = painter.present("leaf").state().y();
+
 		frame(session, focused, painter, STYLE, DURATION + 1, VIEW);
 		assertEquals(SpatialOverlayRenderer.NODE_SCALE, painter.present("other").state().scale(), 1.0e-9,
 			"the retarget starts from the displayed resting pose");
-		assertFalse(painter.hasFollower(), "the new follower is still fully transparent on its first frame");
+		var initialFollower = painter.follower("leaf");
+		assertEquals(restingX, initialFollower.state().x(), 1.0e-9,
+			"focus reuses the resting node instead of spawning a separate follower");
+		assertEquals(restingY, initialFollower.state().y(), 1.0e-9);
+		assertEquals(SpatialOverlayRenderer.NODE_SCALE, initialFollower.state().scale(), 1.0e-9);
+		assertEquals(0.8, initialFollower.state().alpha(), 1.0e-9);
 
 		frame(session, focused, painter, STYLE, DURATION + 1 + DURATION / 2, VIEW);
 		double sibling = painter.present("other").state().scale();
 		assertTrue(sibling > SpatialOverlayRenderer.NODE_FOCUSED_SIBLING_SCALE && sibling < SpatialOverlayRenderer.NODE_SCALE,
 			"the sibling shrink eases through the existing finite interval");
 		double follower = painter.follower("leaf").state().scale();
-		assertTrue(follower > SpatialOverlayRenderer.NODE_SELECTED_SCALE && follower < SpatialOverlayRenderer.NODE_FOCUSED_SCALE,
+		assertTrue(follower > SpatialOverlayRenderer.NODE_SCALE && follower < SpatialOverlayRenderer.NODE_FOCUSED_SCALE,
 			"the focused node grows through the existing finite interval");
 		assertTrue(painter.follower("leaf").state().alpha() > 0.0 && painter.follower("leaf").state().alpha() < 1.0,
 			"the focused node reuses the existing appearance fade");

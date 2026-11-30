@@ -163,7 +163,7 @@ class SpatialOverlayRendererFollowerTest {
 		assertTrue(painter.strokes.isEmpty()); assertTrue(session.paintedChoiceIds().isEmpty());
 	}
 
-	@Test void everyActualIntermediatePoseTracksCurrentRayAndConnectorEndsOnActualScaledTitle() {
+	@Test void everyActualIntermediatePoseMovesContinuouslyAndConnectorEndsOnActualScaledTitle() {
 		var painter = new Painter(); var session = new SpatialOverlayRenderer.Session();
 		var view = new SpatialController.Viewport(401, 301, -37.25, 16.625);
 		var origin = point(70.125, -30.5);
@@ -179,8 +179,6 @@ class SpatialOverlayRendererFollowerTest {
 			double ox = view.centerX() + view.viewX() + origin.x();
 			double oy = view.centerY() + view.viewY() + origin.y();
 			double px = view.centerX() + view.viewX() + pointer.x(); double py = view.centerY() + view.viewY() + pointer.y();
-			assertEquals(0, (state.x() - ox) * (py - oy) - (state.y() - oy) * (px - ox), 1e-8,
-				"angle is never Cartesian-eased");
 			assertTrue((state.x() - ox) * (px - ox) + (state.y() - oy) * (py - oy) > 0);
 			assertTrue(painter.chrome().pointerHidden());
 			if (frame >= 20) {
@@ -195,7 +193,6 @@ class SpatialOverlayRendererFollowerTest {
 				var stroke = painter.strokes.getFirst();
 				var line = stroke.line();
 				assertEquals(12, Math.hypot(line.x1() - ox, line.y1() - oy), 1e-9);
-				assertEquals(0, (line.x2() - line.x1()) * (py - oy) - (line.y2() - line.y1()) * (px - ox), 1e-8);
 				double scale = (float) state.scale();
 				double lx = (line.x2() - state.x()) / scale; double ly = (line.y2() - state.y()) / scale;
 				assertTrue(lx >= layout.left() - 1e-8 && lx <= layout.right() + 1e-8);
@@ -222,15 +219,15 @@ class SpatialOverlayRendererFollowerTest {
 		var oldHome = painter.draws.stream().filter(draw -> draw.state().key().entry().equals("a") && draw.layout() != null).findFirst().orElseThrow().state();
 		var a = snapshot(List.of(menu("root", point(0, 0), "a", choices)), point(80, -90));
 		frame(session, a, painter, NORMAL, 1, VIEW);
-		assertFalse(painter.chrome().pointerHidden(), "transparent new follower cannot hide pointer even with visible outgoing duplicate");
-		assertFalse(session.paintedChoiceIds().contains("a"));
-		var outgoing = painter.draws.stream().filter(draw -> draw.state().key().entry().equals("a") && draw.layout() != null).findFirst().orElseThrow().state();
-		assertFalse(outgoing.present()); assertEquals(oldHome.x(), outgoing.x()); assertEquals(oldHome.y(), outgoing.y());
+		assertTrue(painter.chrome().pointerHidden(), "the reused visible resting node can hide the pointer immediately");
+		assertTrue(session.paintedChoiceIds().contains("a"));
+		var reused = painter.draws.stream().filter(draw -> draw.state().key().entry().equals("a") && draw.layout() != null).findFirst().orElseThrow().state();
+		assertTrue(reused.present()); assertEquals(oldHome.x(), reused.x()); assertEquals(oldHome.y(), reused.y());
 		frame(session, a, painter, NORMAL, DURATION + 1, VIEW);
 		assertTrue(painter.chrome().pointerHidden()); assertTrue(session.paintedChoiceIds().contains("a"));
 		var b = snapshot(List.of(menu("root", point(0, 0), "b", choices)), point(-90, 80));
 		frame(session, b, painter, NORMAL, DURATION + 2, VIEW);
-		assertFalse(painter.chrome().pointerHidden()); assertFalse(session.paintedChoiceIds().contains("b"));
+		assertTrue(painter.chrome().pointerHidden()); assertTrue(session.paintedChoiceIds().contains("b"));
 		frame(session, b, painter, NORMAL, DURATION * 2 + 2, VIEW);
 		assertTrue(painter.chrome().pointerHidden());
 		frame(session, resting, painter, NORMAL, DURATION * 2 + 3, VIEW);
@@ -279,14 +276,13 @@ class SpatialOverlayRendererFollowerTest {
 		assertTrue(painter.chrome().pointerHidden()); assertEquals(1, painter.strokes.getFirst().alpha(), "connector ignores both opacity preferences");
 	}
 
-	@Test void capacityOmittedFollowerAndOutgoingDuplicatesCannotHideOrAcknowledge() {
+	@Test void capacityOmittedFollowerReusesItsVisibleNodeWithoutDuplicates() {
 		var session = new SpatialOverlayRenderer.Session(); var painter = new Painter();
 		var choices = java.util.stream.IntStream.range(0, 270).mapToObj(index -> leaf("choice" + index)).toList();
 		frame(session, snapshot(List.of(menu("root", point(0, 0), "choice0", choices)), point(90, 0)), painter, REDUCED, 0, VIEW);
 		assertTrue(painter.chrome().pointerHidden());
 		frame(session, snapshot(List.of(menu("root", point(0, 0), "choice269", choices)), point(90, 0)), painter, NORMAL, 1, VIEW);
 		assertFalse(painter.chrome().pointerHidden()); assertFalse(session.paintedChoiceIds().contains("choice269"));
-		assertFalse(session.paintedChoiceIds().contains("choice0"), "unpainted returning home and outgoing follow cannot authorize");
 		assertTrue(painter.strokes.isEmpty()); assertEquals(512, session.retainedSize());
 	}
 
@@ -309,7 +305,7 @@ class SpatialOverlayRendererFollowerTest {
 		}
 	}
 
-	@Test void realPreciseReleaseUsesOnlySuccessfullyPaintedPublicationNotNewFollowerOrOutgoingDuplicate() {
+	@Test void realPreciseReleaseUsesOnlySuccessfullyPaintedPublication() {
 		for (boolean firstPaint : List.of(false, true)) {
 			var token = new ActiveInteraction().begin(); var level = new Object();
 			var ordinary = captured("ordinary", 1);
@@ -332,14 +328,8 @@ class SpatialOverlayRendererFollowerTest {
 			var initial = selector.snapshot();
 			frame(renderer, initial.radial(), painter, firstPaint ? REDUCED : NORMAL, 1, VIEW);
 			var painted = selector.markPresented(initial, renderer.paintedChoiceIds());
-			assertEquals(firstPaint, painted.isPresent() && painted.orElseThrow().choices().containsKey("precise:block"));
-			if (firstPaint) assertTrue(painter.chrome().pointerHidden());
-			else {
-				assertFalse(painter.chrome().pointerHidden());
-				assertTrue(painter.draws.stream().anyMatch(draw -> !draw.state().present() && draw.state().alpha() > 0
-					&& draw.state().data() instanceof SpatialOverlayRenderer.NodePaint node && node.choice().id().equals("precise:block")),
-					"visible outgoing duplicate really painted but cannot authorize the new follower");
-			}
+			assertTrue(painted.isPresent() && painted.orElseThrow().choices().containsKey("precise:block"));
+			assertTrue(painter.chrome().pointerHidden());
 			selector.updatePrecise(publication(token, level, 2, 20), 124);
 			var newer = selector.snapshot();
 			painter.accepts = state -> !(state.data() instanceof SpatialOverlayRenderer.NodePaint);
@@ -347,16 +337,14 @@ class SpatialOverlayRendererFollowerTest {
 			assertFalse(painter.chrome().pointerHidden()); assertTrue(renderer.paintedChoiceIds().isEmpty());
 			assertTrue(selector.markPresented(newer, renderer.paintedChoiceIds()).isEmpty());
 			var intent = selector.releaseIntent(125);
-			if (firstPaint) {
-				var create = assertInstanceOf(SelectorIntent.CreateTarget.class, intent);
-				assertSame(painted.orElseThrow().choices().get("precise:block"), create.candidate());
-				assertEquals(1, create.presentationRevision());
-				assertEquals(10, ((Target.BlockTarget) create.candidate().resolvedTarget().target()).x());
-			} else assertInstanceOf(SelectorIntent.None.class, intent);
+			var create = assertInstanceOf(SelectorIntent.CreateTarget.class, intent);
+			assertSame(painted.orElseThrow().choices().get("precise:block"), create.candidate());
+			assertEquals(1, create.presentationRevision());
+			assertEquals(10, ((Target.BlockTarget) create.candidate().resolvedTarget().target()).x());
 		}
 	}
 
-	@Test void inwardTurnWithinIntentLeafCannotHidePointerWhileIntermediateTitleIsOffscreen() {
+	@Test void inwardTurnWithinIntentLeafStaysVisibleWithoutAngularOvershoot() {
 		var child = SpatialMenu.of("intent", SpatialMenu.Choice.leaf("a", "a", "a"),
 			SpatialMenu.Choice.leaf("b", "b", "b"), SpatialMenu.Choice.leaf("c", "c", "c"));
 		var controller = new SpatialController(SpatialMenu.of("root", SpatialMenu.Choice.branch("intent", "intent", child).withSector(90, 35)),
@@ -382,23 +370,23 @@ class SpatialOverlayRendererFollowerTest {
 		assertEquals("c", inward.focusId()); assertEquals(inward.pointer(), view.confine(inward.pointer()));
 		frame(renderer, inward, painter, NORMAL, DURATION + 16_000_000L, view);
 		var draw = painter.follower();
-		assertEquals(172.49, draw.state().x(), 0.01); assertEquals(262.79, draw.state().y(), 0.01);
 		assertEquals(draw.state().y() + draw.layout().top() * (float) draw.state().scale(),
 			nativeTitleBounds(draw)[1], 0.01, "the painted title uses the focused scale");
-		assertTrue(nativeTitleBounds(draw)[1] > view.height(), "actual intermediate title is wholly offscreen, not just its target");
-		assertFalse(painter.chrome().pointerHidden(), "successful draw submission alone is not visible pointer feedback");
-		assertFalse(renderer.paintedChoiceIds().contains("c")); assertTrue(painter.strokes.isEmpty());
+		assertTrue(nativeTitleBounds(draw)[1] < view.height() && nativeTitleBounds(draw)[3] > 0,
+			"the continuous intermediate title stays visible instead of angularly overshooting");
+		assertTrue(painter.chrome().pointerHidden());
+		assertTrue(renderer.paintedChoiceIds().contains("c"));
 		assertEquals(inward.trail(), painter.chrome().snapshot().trail());
 		frame(renderer, inward, painter, NORMAL, DURATION + 80_000_000L, view);
 		draw = painter.follower();
-		assertTrue(draw.state().y() > view.height() && nativeTitleBounds(draw)[1] < view.height(),
-			"an offscreen center is still eligible when its actual title partially intersects");
+		assertTrue(nativeTitleBounds(draw)[1] < view.height() && nativeTitleBounds(draw)[3] > 0,
+			"the actual title remains visible through the continuous retarget");
 		assertTrue(painter.chrome().pointerHidden()); assertTrue(renderer.paintedChoiceIds().contains("c"));
 		frame(renderer, inward, painter, NORMAL, DURATION * 2 + 16_000_000L, view);
 		assertTrue(painter.chrome().pointerHidden()); assertTrue(renderer.paintedChoiceIds().contains("c"));
 	}
 
-	@Test void offscreenPreciseIntermediateFrameCannotReplacePreviouslyPaintedEntityOnRelease() {
+	@Test void continuousPreciseIntermediateFrameCanAuthorizeWhenActuallyVisible() {
 		for (boolean firstPaint : List.of(false, true)) {
 			var token = new ActiveInteraction().begin(); var level = new Object();
 			var settings = new SpatialSelectorSettings.Snapshot(12, 20, 120, 88, false, 250, true, false);
@@ -432,23 +420,17 @@ class SpatialOverlayRendererFollowerTest {
 			var draw = painter.follower();
 			assertEquals(draw.state().y() + draw.layout().top() * (float) draw.state().scale(),
 				nativeTitleBounds(draw)[1], 0.01, "the painted title uses the focused scale");
-			assertTrue(nativeTitleBounds(draw)[1] > view.height());
-			assertTrue(draw.layout().detail().top() > draw.layout().bottom(), "the preview is below the already invisible title");
-			assertFalse(painter.chrome().pointerHidden()); assertTrue(painter.strokes.isEmpty());
-			assertFalse(renderer.paintedChoiceIds().contains("precise:entity"), "an accepting painter cannot admit invisible candidate data");
+			assertTrue(nativeTitleBounds(draw)[1] < view.height() && nativeTitleBounds(draw)[3] > 0,
+				"the continuous intermediate title remains visible instead of angularly overshooting");
+			assertTrue(painter.chrome().pointerHidden());
+			assertTrue(renderer.paintedChoiceIds().contains("precise:entity"));
 			selector.markPresented(newer, renderer.paintedChoiceIds());
 			var admitted = selector.presentedPrecise().orElseThrow(); // visible disabled siblings may advance the frame revision.
-			if (firstPaint) {
-				assertSame(previous, admitted.choices().get("precise:entity"));
-				assertSame(initial.preciseFrame().contexts().get(previous.candidateId()), admitted.contexts().get(previous.candidateId()));
-				assertFalse(admitted.contexts().containsKey(newer.preciseFrame().choices().get("precise:entity").candidateId()));
-				var create = assertInstanceOf(SelectorIntent.CreateTarget.class, selector.releaseIntent(126));
-				assertSame(previous, create.candidate()); assertEquals(Admission.PRECISE_PRESENTED, create.admission());
-				assertEquals(admitted.revision(), create.presentationRevision());
-			} else {
-				assertFalse(admitted.choices().containsKey("precise:entity"));
-				assertInstanceOf(SelectorIntent.None.class, selector.releaseIntent(126), "an unseen candidate never gains release authority");
-			}
+			assertSame(newer.preciseFrame().choices().get("precise:entity"), admitted.choices().get("precise:entity"));
+			var create = assertInstanceOf(SelectorIntent.CreateTarget.class, selector.releaseIntent(126));
+			assertSame(newer.preciseFrame().choices().get("precise:entity"), create.candidate());
+			assertEquals(Admission.PRECISE_PRESENTED, create.admission());
+			assertEquals(admitted.revision(), create.presentationRevision());
 		}
 	}
 

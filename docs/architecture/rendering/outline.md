@@ -7,7 +7,9 @@ Native shape acquisition and edge enumeration are specified separately in
 ## Common entity outlines
 
 Every pingable entity, including ordinary entities and dropped items, can
-receive a local ping outline. The outline target exposed by
+receive a local ping outline. A dropped item receives that outline only when
+the client drops-item presentation choice selects the outline rather than the
+item icon. The outline target exposed by
 [client marker state](../markers/client-state.md#outline-target-and-retained-last-winner)
 supplies its Ping Type color, and movement within the same dimension keeps the
 outline attached to the same entity identity. Selecting that target does not

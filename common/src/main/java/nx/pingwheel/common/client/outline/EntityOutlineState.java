@@ -7,6 +7,8 @@ import java.util.Objects;
 import java.util.UUID;
 
 import nx.pingwheel.common.domain.EntityLocator;
+import nx.pingwheel.common.marker.TargetKey;
+import nx.pingwheel.common.client.marker.ClientMarker;
 import nx.pingwheel.common.client.marker.ClientMarkerStore;
 import nx.pingwheel.common.domain.PingTypeCatalog;
 import org.jetbrains.annotations.Nullable;
@@ -59,13 +61,25 @@ public final class EntityOutlineState {
 	 * after leaving the server) the state is cleared instead.
 	 */
 	public void prepare(@Nullable ClientMarkerStore store, @Nullable String dimensionId) {
+		prepare(store, dimensionId, true);
+	}
+
+	/** Prepares the frame, optionally suppressing dropped-item outlines when their item icon is preferred. */
+	public void prepare(@Nullable ClientMarkerStore store, @Nullable String dimensionId, boolean droppedItemOutlinesVisible) {
 		if (store == null || dimensionId == null) {
 			clear();
 			return;
 		}
 
-		@Unmodifiable Map<EntityLocator, EntityOutlineSpec> next = EntityOutlineSelection.select(
-			store.outlineWinnersInDimension(dimensionId), BUILT_IN_CATALOG);
+		Map<TargetKey, ClientMarker> winners = store.outlineWinnersInDimension(dimensionId);
+		if (!droppedItemOutlinesVisible) {
+			Map<TargetKey, ClientMarker> filtered = new LinkedHashMap<>();
+			winners.forEach((key, marker) -> {
+				if (!"dropped_item".equals(marker.targetTypeId())) filtered.put(key, marker);
+			});
+			winners = filtered;
+		}
+		@Unmodifiable Map<EntityLocator, EntityOutlineSpec> next = EntityOutlineSelection.select(winners, BUILT_IN_CATALOG);
 
 		if (next.equals(specs)) {
 			return;

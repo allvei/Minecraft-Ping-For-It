@@ -12,6 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import nx.pingwheel.common.config.ClientConfig;
+import nx.pingwheel.common.config.DroppedItemPresentationMode;
 import nx.pingwheel.common.core.GameContext;
 import nx.pingwheel.common.domain.PingTypeCatalog;
 import nx.pingwheel.common.domain.Target;
@@ -219,6 +220,8 @@ public final class MarkerView {
 			// Dynamic icon semantics must come from the authorized projection, never
 			// from the locally visible ItemEntity (which may have newer/denied data).
 			if (config.isItemIconVisible()
+				&& (!"dropped_item".equals(marker.targetTypeId())
+					|| config.getDroppedItemPresentationMode() == DroppedItemPresentationMode.ICON)
 				&& presentation.field("minecraft:basic", "minecraft:item.icon") instanceof PresentationValue.Flag flag
 				&& flag.value()
 				&& presentation.field("minecraft:basic", "minecraft:item.id") instanceof PresentationValue.Text itemId) {

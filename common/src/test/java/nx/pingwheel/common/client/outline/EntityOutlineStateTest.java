@@ -59,11 +59,15 @@ class EntityOutlineStateTest {
 	}
 
 	private static MarkerSnapshot snapshot(long id, Target target, String pingTypeId) {
+		return snapshot(id, target, "entity", pingTypeId);
+	}
+
+	private static MarkerSnapshot snapshot(long id, Target target, String targetTypeId, String pingTypeId) {
 		return new MarkerSnapshot(
 			new MarkerId(id),
 			OWNER,
 			target,
-			"entity",
+			targetTypeId,
 			pingTypeId,
 			new MarkerAnchor(0, 0, 0),
 			1L,
@@ -71,10 +75,26 @@ class EntityOutlineStateTest {
 	}
 
 	private static ClientMarkerStore storeWithWinner(long id, Target target, String pingTypeId) {
+		return storeWithWinner(id, target, "entity", pingTypeId);
+	}
+
+	private static ClientMarkerStore storeWithWinner(long id, Target target, String targetTypeId, String pingTypeId) {
 		ClientMarkerStore store = localSnapshotSpanStore(10L);
-		store.onCreated(snapshot(id, target, pingTypeId), 0L);
+		store.onCreated(snapshot(id, target, targetTypeId, pingTypeId), 0L);
 		store.onWinnerChanged(TargetKey.from(target), Optional.of(new MarkerId(id)));
 		return store;
+	}
+
+	@Test
+	void droppedItemOutlineFollowsPresentationMode() {
+		EntityOutlineState state = installRecordingLogger();
+		ClientMarkerStore store = storeWithWinner(5L, entityTarget(ENTITY_A), "dropped_item", "loot");
+
+		state.prepare(store, OVERWORLD, false);
+		assertFalse(state.shouldOutline(ENTITY_A));
+
+		state.prepare(store, OVERWORLD, true);
+		assertTrue(state.shouldOutline(ENTITY_A));
 	}
 
 	// --- snapshot queries ---

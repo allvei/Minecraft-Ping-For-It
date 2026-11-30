@@ -139,6 +139,8 @@
 	"value.pingforit.auto": "自動",
 	"value.pingforit.disabled": "已停用",
 	"value.pingforit.enabled": "已啟用",
+	"value.pingforit.icon": "圖示",
+	"value.pingforit.outline": "輪廓",
 	"value.pingforit.always": "永遠",
 	"value.pingforit.compact": "精簡",
 	"value.pingforit.hold": "按住",
@@ -516,6 +518,10 @@
   ,"settings.pingforit.ping_volume.tooltip": "標記提示音音量。\n減少值：音量較低；0 為靜音。\n增加值：音量較高。"
   ,"settings.pingforit.ping_distance.tooltip": "能標記的目標最遠距離。\n減少值：選擇較近的目標。\n增加值：能標記更遠的目標。"
   ,"settings.pingforit.item_icon_visible.tooltip": "標記上的物品圖示。\n關閉：使用一般標記圖示。\n開啟：有物品圖示時顯示該物品的圖示。"
+  ,"settings.pingforit.dropped_item_presentation_mode": "掉落物顯示方式"
+  ,"settings.pingforit.dropped_item_presentation_mode.tooltip": "選擇掉落物的顯示方式。\\n圖示：顯示物品圖示並隱藏實體輪廓。\\n輪廓：顯示實體輪廓並隱藏物品圖示。"
+  ,"settings.pingforit.dropped_item_presentation_mode.icon.tooltip": "顯示物品圖示而不是實體輪廓。"
+  ,"settings.pingforit.dropped_item_presentation_mode.outline.tooltip": "顯示實體輪廓而不是物品圖示。"
   ,"settings.pingforit.direction_indicator_visible.tooltip": "畫面外標記的方向指示。\n關閉：隱藏方向指示。\n開啟：指向畫面外的標記。"
   ,"settings.pingforit.mark_transparent_blocks.tooltip": "依外框形狀選擇方塊。\n關閉：使用 Minecraft 中看到的形狀。\n開啟：使用外框形狀，可選中裝飾物。"
   ,"settings.pingforit.mark_blacklisted_targets.tooltip": "黑名單實體是否可被選擇。\n關閉：略過黑名單實體。\n開啟：可選擇它們。"

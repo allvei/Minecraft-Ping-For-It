@@ -36,6 +36,7 @@ import nx.pingwheel.common.client.outline.EntityOutlineState;
 import nx.pingwheel.common.client.outline.LevelRendererOutlineRequest;
 import nx.pingwheel.common.client.outline.VirtualBlockDisplayRenderer;
 import nx.pingwheel.common.config.ClientConfig;
+import nx.pingwheel.common.config.DroppedItemPresentationMode;
 import nx.pingwheel.common.core.GameContext;
 import nx.pingwheel.common.domain.EntityLocator;
 import nx.pingwheel.common.interaction.MinecraftEntityTargetAdapter;
@@ -360,7 +361,9 @@ public class CommonClient {
 		}
 
 		EntityOutlineState.INSTANCE.prepare(
-			pingRuntime.store(), game.level.dimension().location().toString());
+			pingRuntime.store(), game.level.dimension().location().toString(),
+			ClientConfig.HANDLER.getConfig().getDroppedItemPresentationMode()
+				== DroppedItemPresentationMode.OUTLINE);
 	}
 
 	/**

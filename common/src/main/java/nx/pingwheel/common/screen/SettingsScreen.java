@@ -30,6 +30,7 @@ import net.minecraft.network.chat.MutableComponent;
 import nx.pingwheel.common.CommonClient;
 import nx.pingwheel.common.config.ClientConfig;
 import nx.pingwheel.common.config.CooldownFeedbackMode;
+import nx.pingwheel.common.config.DroppedItemPresentationMode;
 import nx.pingwheel.common.config.EntityBlockRenderMode;
 import nx.pingwheel.common.config.PlayerInfoMode;
 import nx.pingwheel.common.config.ServerConfigSnapshot;
@@ -831,6 +832,7 @@ public class SettingsScreen extends OptionsSubScreen {
 			case MARKER_DISPLAY_DURATION -> this.getMarkerDisplayDurationOption();
 			case PING_SIZE -> this.getPingSizeOption();
 			case ITEM_ICON_VISIBLE -> this.getItemIconsVisibleOption();
+			case DROPPED_ITEM_PRESENTATION_MODE -> this.getDroppedItemPresentationModeOption();
 			case DIRECTION_INDICATOR_VISIBLE -> this.getDirectionIndicatorVisibleOption();
 			case PLAYER_INFO_MODE -> this.getPlayerInfoModeOption();
 			case TEAM_COLOR_MODE -> this.getTeamColorModeOption();
@@ -2735,6 +2737,16 @@ public class SettingsScreen extends OptionsSubScreen {
 			},
 			config::getPlayerInfoMode,
 			config::setPlayerInfoMode);
+	}
+
+	OptionInstance<DroppedItemPresentationMode> getDroppedItemPresentationModeOption() {
+		final var text = LanguageUtils.settings("dropped_item_presentation_mode");
+		return OptionUtils.ofEnum(text.getKey(),
+			DroppedItemPresentationMode.class,
+			mode -> LanguageUtils.of("value", mode.toString()).get(),
+			mode -> text.path(mode.toString(), "tooltip").get(),
+			config::getDroppedItemPresentationMode,
+			config::setDroppedItemPresentationMode);
 	}
 
 	OptionInstance<TeamColorMode> getTeamColorModeOption() {

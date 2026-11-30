@@ -139,6 +139,8 @@
 	"value.pingforit.auto": "Automatyczny",
 	"value.pingforit.disabled": "Wyłączony",
 	"value.pingforit.enabled": "Włączony",
+	"value.pingforit.icon": "Ikona",
+	"value.pingforit.outline": "Kontur",
 	"value.pingforit.always": "Zawsze",
 	"value.pingforit.compact": "Skrócone",
 	"value.pingforit.hold": "Przytrzymaj",
@@ -514,6 +516,10 @@
   ,"settings.pingforit.ping_volume.tooltip": "Głośność dźwięku pingu.\nZmniejsz: ciszej; 0 wycisza.\nZwiększ: głośniej."
   ,"settings.pingforit.ping_distance.tooltip": "Największa odległość, na jaką można oznaczyć cel.\nZmniejsz: wybieraj bliższe cele.\nZwiększ: oznaczaj dalsze cele."
   ,"settings.pingforit.item_icon_visible.tooltip": "Ikony przedmiotów na znacznikach.\nWyłączone: używaj zwykłej ikony pingu.\nWłączone: pokazuj ikonę przedmiotu, gdy jest dostępna."
+  ,"settings.pingforit.dropped_item_presentation_mode": "Prezentacja upuszczonych przedmiotów"
+  ,"settings.pingforit.dropped_item_presentation_mode.tooltip": "Określa sposób wyświetlania upuszczonych przedmiotów.\\nIkona: pokazuje ikonę i ukrywa kontur encji.\\nKontur: pokazuje kontur i ukrywa ikonę."
+  ,"settings.pingforit.dropped_item_presentation_mode.icon.tooltip": "Pokazuje ikonę zamiast konturu."
+  ,"settings.pingforit.dropped_item_presentation_mode.outline.tooltip": "Pokazuje kontur zamiast ikony."
   ,"settings.pingforit.direction_indicator_visible.tooltip": "Wskaźniki kierunku do znaczników poza ekranem.\nWyłączone: ukryj je.\nWłączone: wskazuj znaczniki poza ekranem."
   ,"settings.pingforit.mark_transparent_blocks.tooltip": "Wybieraj bloki według kształtu obrysu.\nWyłączone: używaj kształtu widocznego w Minecrafcie.\nWłączone: używaj kształtu obrysu, dzięki czemu można wybierać dekoracje."
   ,"settings.pingforit.mark_blacklisted_targets.tooltip": "Czy encje z czarnej listy mogą być wybierane?\nWyłączone: pomijaj encje z czarnej listy.\nWłączone: można je wybierać."

@@ -30,6 +30,7 @@ import net.minecraft.world.phys.Vec3;
 import nx.pingwheel.common.client.marker.ClientMarker;
 import nx.pingwheel.common.client.marker.ClientMarkerStore;
 import nx.pingwheel.common.client.marker.MarkerOverlayState;
+import nx.pingwheel.common.client.marker.MarkerView;
 import nx.pingwheel.common.client.marker.ObservedServerClock;
 import nx.pingwheel.common.presentation.client.ClientPresentation;
 import nx.pingwheel.common.presentation.PresentationValue;
@@ -1393,7 +1394,7 @@ public final class ClientPingRuntime {
 			var screen = nx.pingwheel.common.math.MathUtils.worldToScreen(position, frame.modelViewMatrix, frame.projectionMatrix);
 			if (screen == null || screen.isBehindCamera()) continue;
 			double distance = frame.camera.getPosition().distanceTo(position);
-			float scale = (float) Math.max(1.0, 2.0 / Math.pow(distance, 0.3)) * 0.5f * ClientConfig.HANDLER.getConfig().getPingSize() / 100f;
+			float scale = MarkerView.scaleForDistance(distance, ClientConfig.HANDLER.getConfig().getPingTextSize());
 			lines.add(new nx.pingwheel.common.render.InventoryTrackingRenderer.MarkerLines(screen.x, screen.y, scale, entries));
 		}
 		trackingPaint = List.copyOf(lines);

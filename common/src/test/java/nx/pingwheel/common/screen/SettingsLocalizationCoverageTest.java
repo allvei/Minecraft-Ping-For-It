@@ -77,6 +77,7 @@ class SettingsLocalizationCoverageTest {
 		Setting.PING_DISTANCE,
 		Setting.MARKER_DISPLAY_DURATION,
 		Setting.PING_SIZE,
+		Setting.PING_TEXT_SIZE,
 		Setting.SPATIAL_ROOT_DISTANCE,
 		Setting.SPATIAL_SUBMENU_RADIUS_SCALE,
 		Setting.SPATIAL_INVENTORY_MAX_WIDTH_FRACTION,

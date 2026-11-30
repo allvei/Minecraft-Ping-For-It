@@ -67,6 +67,7 @@ class SettingsCategoryCatalogTest {
 	private static final @Unmodifiable Map<Category, List<ExpectedSection>> EXPECTED_SECTIONS = expectedSections();
 
 	private static final @Unmodifiable Set<Set<Setting>> EXPECTED_PAIRS = Set.of(
+		Set.of(Setting.PING_SIZE, Setting.PING_TEXT_SIZE),
 		Set.of(Setting.ITEM_ICON_VISIBLE, Setting.DIRECTION_INDICATOR_VISIBLE),
 		Set.of(Setting.PLAYER_INFO_MODE, Setting.TEAM_COLOR_MODE),
 		Set.of(Setting.SPATIAL_ROOT_DISTANCE, Setting.SPATIAL_SUBMENU_RADIUS_SCALE),
@@ -93,7 +94,7 @@ class SettingsCategoryCatalogTest {
 
 	@Test
 	void everySettingAppearsExactlyOnceInItsApprovedCategory() {
-		assertEquals(79, Setting.values().length, "the approved catalog has 79 entries");
+		assertEquals(80, Setting.values().length, "the approved catalog has 80 entries");
 		assertEquals(EnumSet.allOf(Category.class), EnumSet.copyOf(EXPECTED_SECTIONS.keySet()),
 			"the approved section map must cover every settings category");
 
@@ -114,9 +115,9 @@ class SettingsCategoryCatalogTest {
 		}
 
 		assertEquals(EnumSet.allOf(Setting.class), all);
-		assertEquals(77L, all.stream()
+		assertEquals(78L, all.stream()
 			.filter(setting -> setting != Setting.OPEN_CLIENT_CONFIG && setting != Setting.PRESENTATION_SERVER_POLICY)
-			.count(), "only the file action and presentation editor are outside the 77 value controls");
+			.count(), "only the file action and presentation editor are outside the 78 value controls");
 	}
 
 	@Test
@@ -397,7 +398,7 @@ class SettingsCategoryCatalogTest {
 				row(Setting.PING_DISTANCE),
 				row(Setting.MARKER_DISPLAY_DURATION)),
 			section(MARKER_DISPLAY_HEADING,
-				row(Setting.PING_SIZE),
+				row(Setting.PING_SIZE, Setting.PING_TEXT_SIZE),
 				row(Setting.ITEM_ICON_VISIBLE, Setting.DIRECTION_INDICATOR_VISIBLE)),
 			section(PLAYER_LABELS_HEADING,
 				row(Setting.PLAYER_INFO_MODE, Setting.TEAM_COLOR_MODE))));

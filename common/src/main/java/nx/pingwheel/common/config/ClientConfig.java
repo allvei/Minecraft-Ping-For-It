@@ -44,6 +44,7 @@ public class ClientConfig implements IConfig {
 	/** Client-local spatial gesture and appearance preferences; additive with defaults. */
 	@Nullable SpatialSelectorSettings spatialSelector = new SpatialSelectorSettings();
 	int pingSize = ConfigDefaults.Client.PING_SIZE;
+	int pingTextSize = ConfigDefaults.Client.PING_TEXT_SIZE;
 	int configurationNoticeSize = ConfigDefaults.Client.CONFIGURATION_NOTICE_SIZE;
 	int wheelHoldMillis = ConfigDefaults.Client.WHEEL_HOLD_MILLIS;
 	boolean longPressCompatibilityMode = ConfigDefaults.Client.LONG_PRESS_COMPATIBILITY_MODE;

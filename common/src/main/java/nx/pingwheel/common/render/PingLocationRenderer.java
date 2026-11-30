@@ -26,20 +26,27 @@ public class PingLocationRenderer {
 
 		final var m = ctx.getMatrices();
 		final var pingScale = ping.getScale();
+		final var textScale = ping.getTextScale();
 
 		m.pushPose();
 		m.translate(screenPos.x, screenPos.y, 0);
-		m.scale(pingScale, pingScale, 1f);
 
 		final var labelUseTeamColor = config.getTeamColorMode() == TeamColorMode.FULL || config.getTeamColorMode() == TeamColorMode.LABELS_ONLY;
 		final var pingColor = RenderColorPolicy.markerColor(ping.getPingColor());
+
+		m.pushPose();
+		m.scale(pingScale, pingScale, 1f);
+		ctx.renderPing(ping.getItemStack(), config.isItemIconVisible(), pingColor);
+		m.popPose();
+
+		m.pushPose();
+		m.scale(textScale, textScale, 1f);
 
 		final var author = ping.getPlayerInfo();
 		final var compactPlayerInfo = config.getPlayerInfoMode() == PlayerInfoMode.COMPACT ? author : null;
 
 		final var distanceText = LanguageUtils.UNIT_METERS.get("%,.1f".formatted(ping.getDistance()));
 		ctx.renderLabel(distanceText, -1.5f, compactPlayerInfo, RenderColorPolicy.distanceTextColor());
-		ctx.renderPing(ping.getItemStack(), config.isItemIconVisible(), pingColor);
 
 		// Authoritative target name. Always plain opaque white: the target
 		// text never inherits a ping-type or team color. Its label sits above
@@ -63,6 +70,7 @@ public class PingLocationRenderer {
 			ctx.renderLabel(displayName, 1.75f, author, WHITE);
 		}
 
+		m.popPose();
 		m.popPose();
 	}
 }

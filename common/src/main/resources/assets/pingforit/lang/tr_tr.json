@@ -98,7 +98,7 @@
 	"settings.pingforit.mark_transparent_blocks": "Şeffaf Blokları İşaretle",
 	"settings.pingforit.mark_blacklisted_targets": "Kara Listedeki Hedefleri İşaretle",
 	"settings.pingforit.mark_fluids": "Sıvıları İşaretle",
-	"settings.pingforit.ping_size": "Ping Boyutu: %s",
+	"settings.pingforit.ping_size": "Ping Simge Boyutu: %s",
 	"settings.pingforit.wheel_opacity": "Tekerlek Opaklığı: %s",
 	"settings.pingforit.wheel_target_opacity": "Tekerlek Hedef Opaklığı: %s",
 	"settings.pingforit.wheel_font_size": "Tekerlek Seçenek Yazı Boyutu: %s",
@@ -527,7 +527,9 @@
   ,"settings.pingforit.team_color_mode.disabled.tooltip": "Yazar etiketi düz biçimde gösterilir; işaretçi renkleri yine Ping Türüne bağlıdır."
   ,"settings.pingforit.team_color_mode.ping_only.tooltip": "Yazar etiketi düz biçimde gösterilir; işaretçi renkleri yine Ping Türüne bağlıdır."
   ,"settings.pingforit.team_color_mode.labels_only.tooltip": "Yazar etiketi takım renkleriyle biçimlendirilir; işaretçi renkleri yine Ping Türüne bağlıdır."
-  ,"settings.pingforit.ping_size.tooltip": "İşaretçilerin ve yön göstergelerinin boyutu.\nAzalt: görüşte daha az yer kaplar.\nArtır: daha belirgin görünür."
+  ,"settings.pingforit.ping_size.tooltip": "Ping konum simgelerinin boyutu.\nAzalt: daha küçük simgeler.\nArtır: daha büyük simgeler."
+  ,"settings.pingforit.ping_text_size": "Ping Metin Boyutu: %s"
+  ,"settings.pingforit.ping_text_size.tooltip": "İşaret metni boyutu, simgelerden bağımsız.\nAzalt: daha küçük metin.\nArtır: daha büyük metin."
   ,"settings.pingforit.wheel_opacity.tooltip": "Çark arka planının opaklığı.\nAzalt: dünyayı daha fazla gösterir; 0 arka planı gizler.\nArtır: arka planı daha opak yapar."
   ,"settings.pingforit.wheel_target_opacity.tooltip": "Seçenek kutusu ve etiket opaklığı.\nAzalt: seçenek kutularını ve yazıyı soluklaştırır; 0 gizler.\nArtır: seçenek kutularını ve yazıyı daha belirgin yapar."
   ,"settings.pingforit.wheel_font_size.tooltip": "Çark seçeneklerinin yazı boyutu.\nAzalt: daha küçük seçenek yazısı.\nArtır: daha büyük seçenek yazısı."

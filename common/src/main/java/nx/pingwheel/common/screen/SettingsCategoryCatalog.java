@@ -29,6 +29,7 @@ public final class SettingsCategoryCatalog {
 		PING_DISTANCE("ping_distance"),
 		MARKER_DISPLAY_DURATION("marker_display_duration"),
 		PING_SIZE("ping_size"),
+		PING_TEXT_SIZE("ping_text_size"),
 		ITEM_ICON_VISIBLE("item_icon_visible"),
 		DIRECTION_INDICATOR_VISIBLE("direction_indicator_visible"),
 		PLAYER_INFO_MODE("player_info_mode"),
@@ -231,7 +232,7 @@ public final class SettingsCategoryCatalog {
 		var sections = new EnumMap<Category, @Unmodifiable List<Section>>(Category.class);
 		sections.put(Category.MARKER_DISPLAY, List.of(
 			section("marker_range_lifetime", Row.single(Setting.PING_DISTANCE), Row.single(Setting.MARKER_DISPLAY_DURATION)),
-			section("marker_display", Row.single(Setting.PING_SIZE), Row.pair(Setting.ITEM_ICON_VISIBLE, Setting.DIRECTION_INDICATOR_VISIBLE)),
+			section("marker_display", Row.pair(Setting.PING_SIZE, Setting.PING_TEXT_SIZE), Row.pair(Setting.ITEM_ICON_VISIBLE, Setting.DIRECTION_INDICATOR_VISIBLE)),
 			section("player_labels", Row.pair(Setting.PLAYER_INFO_MODE, Setting.TEAM_COLOR_MODE))));
 		sections.put(Category.TARGET_SELECTION, List.of(section("target_selection",
 			Row.single(Setting.MARK_TRANSPARENT_BLOCKS), Row.single(Setting.MARK_BLACKLISTED_TARGETS), Row.single(Setting.MARK_FLUIDS))));

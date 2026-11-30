@@ -830,6 +830,7 @@ public class SettingsScreen extends OptionsSubScreen {
 			case PING_DISTANCE -> this.getPingDistanceOption();
 			case MARKER_DISPLAY_DURATION -> this.getMarkerDisplayDurationOption();
 			case PING_SIZE -> this.getPingSizeOption();
+			case PING_TEXT_SIZE -> this.getPingTextSizeOption();
 			case ITEM_ICON_VISIBLE -> this.getItemIconsVisibleOption();
 			case DIRECTION_INDICATOR_VISIBLE -> this.getDirectionIndicatorVisibleOption();
 			case PLAYER_INFO_MODE -> this.getPlayerInfoModeOption();
@@ -2761,12 +2762,20 @@ public class SettingsScreen extends OptionsSubScreen {
 	}
 
 	private OptionInstance<Integer> getPingSizeOption() {
-		final var text = LanguageUtils.settings("ping_size");
+		return getPingScaleOption("ping_size", config::getPingSize, config::setPingSize);
+	}
+
+	private OptionInstance<Integer> getPingTextSizeOption() {
+		return getPingScaleOption("ping_text_size", config::getPingTextSize, config::setPingTextSize);
+	}
+
+	private OptionInstance<Integer> getPingScaleOption(String key, Supplier<Integer> getter, Consumer<Integer> setter) {
+		final var text = LanguageUtils.settings(key);
 		return OptionUtils.ofInt(text.getKey(), 40, 300, 10,
 			value -> text.get(LanguageUtils.UNIT_PERCENT.get(value)),
 			() -> text.path("tooltip").get(),
-			config::getPingSize,
-			config::setPingSize);
+			getter,
+			setter);
 	}
 
 	private OptionInstance<Integer> getWheelHoldMillisOption() {

@@ -100,6 +100,8 @@ public final class MarkerView {
 	private double distance;
 	@Getter
 	private float scale;
+	@Getter
+	private float textScale;
 
 	private Vec3 pos;
 	private boolean hasPresentationPosition;
@@ -295,10 +297,13 @@ public final class MarkerView {
 	}
 
 	private void calculateScale(ClientConfig config) {
-		final var scale = 2.0 / Math.pow(this.distance, 0.3);
-		final var pingSize = config.getPingSize() / 100f;
+		this.scale = scaleForDistance(this.distance, config.getPingSize());
+		this.textScale = scaleForDistance(this.distance, config.getPingTextSize());
+	}
 
-		this.scale = (float)Math.max(1.0, scale) * 0.5f * pingSize;
+	/** Distance-attenuated scale used by every marker presentation element. */
+	public static float scaleForDistance(double distance, int percent) {
+		return (float)Math.max(1.0, 2.0 / Math.pow(distance, 0.3)) * 0.5f * percent / 100f;
 	}
 
 	private static Vec3 anchorPosition(MarkerAnchor anchor) {

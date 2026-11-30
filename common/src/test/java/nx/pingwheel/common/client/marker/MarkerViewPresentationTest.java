@@ -20,6 +20,16 @@ class MarkerViewPresentationTest {
 	}
 
 	@Test
+	void scalePercentagesAreIndependentAroundTheSharedDistanceAttenuation() {
+		double distance = 64.0;
+		float base = (float)Math.max(1.0, 2.0 / Math.pow(distance, 0.3)) * 0.5f;
+
+		assertEquals(base, MarkerView.scaleForDistance(distance, 100), 0.0001f);
+		assertEquals(base * 2.5f, MarkerView.scaleForDistance(distance, 250), 0.0001f);
+		assertEquals(base * 0.4f, MarkerView.scaleForDistance(distance, 40), 0.0001f);
+	}
+
+	@Test
 	void anchorRemainsThePresentationFallbackWithoutLocalInvalidation() {
 		Vec3 anchor = new Vec3(1.0, 2.0, 3.0);
 

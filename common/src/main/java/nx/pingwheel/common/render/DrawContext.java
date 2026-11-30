@@ -20,6 +20,7 @@ import static nx.pingwheel.common.resource.ResourceReloadListener.hasCustomTextu
 public class DrawContext {
 
 	private static final int SHADOW_BLACK = FastColor.ARGB32.color(64, 0, 0, 0);
+	private static final int ICON_OUTLINE_BLACK = FastColor.ARGB32.color(160, 0, 0, 0);
 
 	private GuiGraphics guiGraphics;
 	@Getter
@@ -61,24 +62,36 @@ public class DrawContext {
 
 	public void renderPing(ItemStack itemStack, boolean drawItemIcon, int color) {
 		if (itemStack != null && drawItemIcon) {
+			renderItemIconBacking();
 			renderGuiItemModel(itemStack);
 		} else if (hasCustomTexture()) {
-			renderTexture(PING_TEXTURE_ID, 12, color);
+			renderTextureWithOutline(PING_TEXTURE_ID, 12, color);
 		} else {
-			renderDefaultPingIcon(color);
+			renderDefaultPingIcon(7, ICON_OUTLINE_BLACK);
+			renderDefaultPingIcon(5, color);
 		}
+	}
+
+	private void renderItemIconBacking() {
+		guiGraphics.fill(-9, -9, 9, 9, ICON_OUTLINE_BLACK);
 	}
 
 	public void renderGuiItemModel(ItemStack itemStack) {
 		guiGraphics.renderItem(itemStack, -8, -8, 0, -150);
 	}
 
-	public void renderDefaultPingIcon(int color) {
+	public void renderDefaultPingIcon(int size, int color) {
 		matrices.pushPose();
 		MathUtils.rotateZ(matrices, (float)(Math.PI / 4f));
-		matrices.translate(-2.5, -2.5, 0);
-		guiGraphics.fill(0, 0, 5, 5, color);
+		double half = size / 2.0;
+		matrices.translate(-half, -half, 0);
+		guiGraphics.fill(0, 0, size, size, color);
 		matrices.popPose();
+	}
+
+	private void renderTextureWithOutline(ResourceLocation texture, int size, int color) {
+		renderTexture(texture, size + 2, ICON_OUTLINE_BLACK);
+		renderTexture(texture, size, color);
 	}
 
 	public void renderTexture(ResourceLocation texture, int size, int color) {
@@ -111,6 +124,6 @@ public class DrawContext {
 	}
 
 	public void renderArrowIcon(int color) {
-		renderTexture(ARROW_TEXTURE_ID, 10, color);
+		renderTextureWithOutline(ARROW_TEXTURE_ID, 10, color);
 	}
 }

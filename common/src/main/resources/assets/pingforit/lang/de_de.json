@@ -101,6 +101,8 @@
 	"settings.pingforit.dropped_item_presentation_mode.tooltip": "Wie fallengelassene Gegenstände angezeigt werden.\\nSymbol: zeigt das Gegenstandssymbol und unterdrückt die Kontur.\\nKontur: zeigt die Kontur und unterdrückt das Symbol.",
 	"settings.pingforit.dropped_item_presentation_mode.icon.tooltip": "Zeigt das Gegenstandssymbol statt der Kontur.",
 	"settings.pingforit.dropped_item_presentation_mode.outline.tooltip": "Zeigt die Kontur statt des Gegenstandssymbols.",
+	"settings.pingforit.dropped_item_locator_over_outline": "Markierung über Kontur",
+	"settings.pingforit.dropped_item_locator_over_outline.tooltip": "Ob die Markierung fallengelassener Gegenstände ihre Kontur überdecken darf.\nAus: verbirgt die Markierung, wenn sie einen kleineren umrandeten Gegenstand überdecken würde.\nEin: zeichnet die Markierung immer über der Kontur.",
 	"settings.pingforit.direction_indicator_visible": "Richtungsindikatoren",
 	"settings.pingforit.direction_indicator_visible.tooltip": "Richtungsindikatoren für Marker außerhalb des Bildes.\nAus: ausblenden.\nAn: auf Marker außerhalb des Bildes zeigen.",
 	"settings.pingforit.mark_transparent_blocks": "Transparente Blöcke markieren",

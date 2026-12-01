@@ -101,6 +101,8 @@
 	"settings.pingforit.dropped_item_presentation_mode.tooltip": "选择掉落物的显示方式。\\n图标：显示物品图标并隐藏实体轮廓。\\n轮廓：显示实体轮廓并隐藏物品图标。",
 	"settings.pingforit.dropped_item_presentation_mode.icon.tooltip": "显示物品图标而不是实体轮廓。",
 	"settings.pingforit.dropped_item_presentation_mode.outline.tooltip": "显示实体轮廓而不是物品图标。",
+	"settings.pingforit.dropped_item_locator_over_outline": "定位标覆盖轮廓",
+	"settings.pingforit.dropped_item_locator_over_outline.tooltip": "控制掉落物定位标是否可以覆盖实体轮廓。\n关：当定位标会遮挡较小的轮廓掉落物时隐藏它。\n开：始终在轮廓上绘制定位标。",
 	"settings.pingforit.direction_indicator_visible": "方向指示器",
 	"settings.pingforit.direction_indicator_visible.tooltip": "屏幕外标记的方向指示。\n关闭：隐藏方向指示。\n开启：指向屏幕外的标记。",
 	"settings.pingforit.mark_transparent_blocks": "标记透明方块",

@@ -101,6 +101,8 @@
 	"settings.pingforit.dropped_item_presentation_mode.tooltip": "Cómo se muestran los objetos soltados.\\nIcono: muestra el icono y oculta el contorno de la entidad.\\nContorno: muestra el contorno y oculta el icono.",
 	"settings.pingforit.dropped_item_presentation_mode.icon.tooltip": "Muestra el icono en lugar del contorno.",
 	"settings.pingforit.dropped_item_presentation_mode.outline.tooltip": "Muestra el contorno en lugar del icono.",
+	"settings.pingforit.dropped_item_locator_over_outline": "Localizador sobre el contorno",
+	"settings.pingforit.dropped_item_locator_over_outline.tooltip": "Define si el localizador de objetos soltados puede cubrir el contorno de la entidad.\nDesactivado: oculta el localizador cuando cubriría un objeto delineado más pequeño.\nActivado: dibuja siempre el localizador sobre el contorno.",
 	"settings.pingforit.direction_indicator_visible": "Indicador de dirección",
 	"settings.pingforit.direction_indicator_visible.tooltip": "Indicadores de dirección para marcadores fuera de la vista.\nDesactivado: ocultarlos.\nActivado: apuntar a los marcadores fuera de la vista.",
 	"settings.pingforit.mark_transparent_blocks": "Marcar bloques transparentes",

@@ -94,7 +94,7 @@ class SettingsCategoryCatalogTest {
 
 	@Test
 	void everySettingAppearsExactlyOnceInItsApprovedCategory() {
-		assertEquals(80, Setting.values().length, "the approved catalog has 80 entries");
+		assertEquals(81, Setting.values().length, "the approved catalog has 81 entries");
 		assertEquals(EnumSet.allOf(Category.class), EnumSet.copyOf(EXPECTED_SECTIONS.keySet()),
 			"the approved section map must cover every settings category");
 
@@ -115,9 +115,9 @@ class SettingsCategoryCatalogTest {
 		}
 
 		assertEquals(EnumSet.allOf(Setting.class), all);
-		assertEquals(78L, all.stream()
+		assertEquals(79L, all.stream()
 			.filter(setting -> setting != Setting.OPEN_CLIENT_CONFIG && setting != Setting.PRESENTATION_SERVER_POLICY)
-			.count(), "only the file action and presentation editor are outside the 78 value controls");
+			.count(), "only the file action and presentation editor are outside the 79 value controls");
 	}
 
 	@Test
@@ -399,7 +399,8 @@ class SettingsCategoryCatalogTest {
 				row(Setting.MARKER_DISPLAY_DURATION)),
 			section(MARKER_DISPLAY_HEADING,
 				row(Setting.PING_SIZE, Setting.DIRECTION_INDICATOR_VISIBLE),
-				row(Setting.ITEM_ICON_VISIBLE, Setting.DROPPED_ITEM_PRESENTATION_MODE)),
+				row(Setting.ITEM_ICON_VISIBLE, Setting.DROPPED_ITEM_PRESENTATION_MODE),
+				row(Setting.DROPPED_ITEM_LOCATOR_OVER_OUTLINE)),
 			section(PLAYER_LABELS_HEADING,
 				row(Setting.PLAYER_INFO_MODE, Setting.TEAM_COLOR_MODE))));
 		expected.put(Category.TARGET_SELECTION, List.of(

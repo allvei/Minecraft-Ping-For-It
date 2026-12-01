@@ -28,6 +28,7 @@ public final class ConfigDefaults {
 		public static final int PING_SIZE = 100;
 		public static final boolean ITEM_ICON_VISIBLE = true;
 		public static final DroppedItemPresentationMode DROPPED_ITEM_PRESENTATION_MODE = DroppedItemPresentationMode.ICON;
+		public static final boolean DROPPED_ITEM_LOCATOR_OVER_OUTLINE = false;
 		public static final boolean DIRECTION_INDICATOR_VISIBLE = true;
 		public static final boolean MARK_TRANSPARENT_BLOCKS = true;
 		public static final boolean MARK_BLACKLISTED_TARGETS = false;

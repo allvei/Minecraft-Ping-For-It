@@ -520,6 +520,8 @@
   ,"settings.pingforit.dropped_item_presentation_mode.tooltip": "Yerdeki eşyaların nasıl gösterileceğini belirler.\\nSimge: eşya simgesini gösterir ve varlık konturunu gizler.\\nKontur: konturu gösterir ve simgeyi gizler."
   ,"settings.pingforit.dropped_item_presentation_mode.icon.tooltip": "Kontur yerine eşya simgesini gösterir."
   ,"settings.pingforit.dropped_item_presentation_mode.outline.tooltip": "Simge yerine konturu gösterir."
+  ,"settings.pingforit.dropped_item_locator_over_outline": "Konum işareti kontur üstünde"
+  ,"settings.pingforit.dropped_item_locator_over_outline.tooltip": "Yerdeki eşya konum işaretinin varlık konturunu örtüp örtemeyeceğini belirler.\nKapalı: daha küçük konturlu bir eşyayı örtecekse işareti gizler.\nAçık: işareti her zaman konturun üzerine çizer."
   ,"settings.pingforit.direction_indicator_visible.tooltip": "Ekran dışındaki işaretçiler için yön göstergeleri.\nKapalı: bunları gizler.\nAçık: ekran dışındaki işaretçilere yönelir."
   ,"settings.pingforit.mark_transparent_blocks.tooltip": "Blokları dış çizgi şekillerine göre seçer.\nKapalı: Minecraft'ta görünen şekli kullanır.\nAçık: dış çizgi şeklini kullanır; süslemeler seçilebilir."
   ,"settings.pingforit.mark_blacklisted_targets.tooltip": "Kara listedeki varlıkların seçilip seçilemeyeceği.\nKapalı: kara listedeki varlıkları atlar.\nAçık: seçilmelerine izin verir."

@@ -833,6 +833,7 @@ public class SettingsScreen extends OptionsSubScreen {
 			case PING_SIZE -> this.getPingSizeOption();
 			case ITEM_ICON_VISIBLE -> this.getItemIconsVisibleOption();
 			case DROPPED_ITEM_PRESENTATION_MODE -> this.getDroppedItemPresentationModeOption();
+			case DROPPED_ITEM_LOCATOR_OVER_OUTLINE -> this.getDroppedItemLocatorOverOutlineOption();
 			case DIRECTION_INDICATOR_VISIBLE -> this.getDirectionIndicatorVisibleOption();
 			case PLAYER_INFO_MODE -> this.getPlayerInfoModeOption();
 			case TEAM_COLOR_MODE -> this.getTeamColorModeOption();
@@ -2747,6 +2748,12 @@ public class SettingsScreen extends OptionsSubScreen {
 			mode -> text.path(mode.toString(), "tooltip").get(),
 			config::getDroppedItemPresentationMode,
 			config::setDroppedItemPresentationMode);
+	}
+
+	private OptionInstance<Boolean> getDroppedItemLocatorOverOutlineOption() {
+		return OptionUtils.ofBool(LanguageUtils.settings("dropped_item_locator_over_outline").getKey(),
+			config::isDroppedItemLocatorOverOutline, config::setDroppedItemLocatorOverOutline,
+			() -> LanguageUtils.settings("dropped_item_locator_over_outline.tooltip").get());
 	}
 
 	OptionInstance<TeamColorMode> getTeamColorModeOption() {

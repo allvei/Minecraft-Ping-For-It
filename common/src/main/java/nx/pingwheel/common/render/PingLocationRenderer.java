@@ -8,6 +8,7 @@ import nx.pingwheel.common.config.ClientConfig;
 import nx.pingwheel.common.config.PlayerInfoMode;
 import nx.pingwheel.common.config.TeamColorMode;
 import nx.pingwheel.common.resource.LanguageUtils;
+import nx.pingwheel.common.resource.ResourceReloadListener;
 
 import static nx.pingwheel.common.CommonClient.Game;
 
@@ -39,7 +40,10 @@ public class PingLocationRenderer {
 
 		final var distanceText = LanguageUtils.UNIT_METERS.get("%,.1f".formatted(ping.getDistance()));
 		ctx.renderLabel(distanceText, -1.5f, compactPlayerInfo, RenderColorPolicy.distanceTextColor());
-		ctx.renderPing(ping.getItemStack(), config.isItemIconVisible(), pingColor);
+		if (DroppedItemLocatorVisibility.visible(config.isDroppedItemLocatorOverOutline(),
+			ping.getDroppedItemOutlineScreenSize(), locatorScreenSize(pingScale))) {
+			ctx.renderPing(ping.getItemStack(), config.isItemIconVisible(), pingColor);
+		}
 
 		// Authoritative target name. Always plain opaque white: the target
 		// text never inherits a ping-type or team color. Its label sits above
@@ -64,5 +68,9 @@ public class PingLocationRenderer {
 		}
 
 		m.popPose();
+	}
+
+	private static float locatorScreenSize(float pingScale) {
+		return (ResourceReloadListener.hasCustomTexture() ? 12f : (float)(5.0 * Math.sqrt(2.0))) * pingScale;
 	}
 }

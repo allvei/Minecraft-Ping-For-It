@@ -101,6 +101,8 @@
 	"settings.pingforit.dropped_item_presentation_mode.tooltip": "How dropped items are shown.\\nIcon: show the item icon and suppress its entity outline.\\nOutline: show the entity outline and suppress the item icon.",
 	"settings.pingforit.dropped_item_presentation_mode.icon.tooltip": "Show the item icon instead of the entity outline.",
 	"settings.pingforit.dropped_item_presentation_mode.outline.tooltip": "Show the entity outline instead of the item icon.",
+	"settings.pingforit.dropped_item_locator_over_outline": "Locator Over Item Outline",
+	"settings.pingforit.dropped_item_locator_over_outline.tooltip": "Whether the dropped-item locator may cover its entity outline.\nOff: hide the locator while it would cover a smaller outlined dropped item.\nOn: always draw the locator over the outline.",
 	"settings.pingforit.direction_indicator_visible": "Direction Indicator",
 	"settings.pingforit.direction_indicator_visible.tooltip": "Direction indicators for off-screen markers.\nOff: hide them.\nOn: point toward off-screen markers.",
 	"settings.pingforit.mark_transparent_blocks": "Mark Transparent Blocks",

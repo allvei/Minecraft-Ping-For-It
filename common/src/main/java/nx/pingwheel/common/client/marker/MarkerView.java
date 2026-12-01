@@ -101,6 +101,8 @@ public final class MarkerView {
 	private double distance;
 	@Getter
 	private float scale;
+	@Getter
+	private float droppedItemOutlineScreenSize;
 
 	private Vec3 pos;
 	private boolean hasPresentationPosition;
@@ -204,6 +206,7 @@ public final class MarkerView {
 		final var anchor = anchorPosition(this.marker.anchor());
 		this.pos = anchor;
 		this.itemStack = null;
+		this.droppedItemOutlineScreenSize = 0f;
 
 		final var connection = Game.getConnection();
 		this.playerInfo = connection != null ? connection.getPlayerInfo(this.marker.owner()) : null;
@@ -216,6 +219,16 @@ public final class MarkerView {
 
 			if (entity != null && !entity.isRemoved()) {
 				livePosition = EntityMarkerPoint.forLiveEntity(entity, ctx.tickDelta);
+				if (livePosition != null && "dropped_item".equals(marker.targetTypeId())
+					&& config.getDroppedItemPresentationMode() == DroppedItemPresentationMode.OUTLINE) {
+					double height = entity.getBoundingBox().getYsize();
+					ScreenPos top = MathUtils.worldToScreen(livePosition, ctx.modelViewMatrix, ctx.projectionMatrix);
+					ScreenPos bottom = MathUtils.worldToScreen(livePosition.subtract(0.0, height, 0.0),
+						ctx.modelViewMatrix, ctx.projectionMatrix);
+					if (!top.isBehindCamera() && !bottom.isBehindCamera()) {
+						this.droppedItemOutlineScreenSize = Math.abs(top.y - bottom.y);
+					}
+				}
 			}
 			// Dynamic icon semantics must come from the authorized projection, never
 			// from the locally visible ItemEntity (which may have newer/denied data).

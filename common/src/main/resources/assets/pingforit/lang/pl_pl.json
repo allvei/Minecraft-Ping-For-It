@@ -520,6 +520,8 @@
   ,"settings.pingforit.dropped_item_presentation_mode.tooltip": "Określa sposób wyświetlania upuszczonych przedmiotów.\\nIkona: pokazuje ikonę i ukrywa kontur encji.\\nKontur: pokazuje kontur i ukrywa ikonę."
   ,"settings.pingforit.dropped_item_presentation_mode.icon.tooltip": "Pokazuje ikonę zamiast konturu."
   ,"settings.pingforit.dropped_item_presentation_mode.outline.tooltip": "Pokazuje kontur zamiast ikony."
+  ,"settings.pingforit.dropped_item_locator_over_outline": "Znacznik nad konturem"
+  ,"settings.pingforit.dropped_item_locator_over_outline.tooltip": "Określa, czy znacznik upuszczonego przedmiotu może zakrywać kontur encji.\nWył.: ukrywa znacznik, gdy zakryłby mniejszy przedmiot z konturem.\nWł.: zawsze rysuje znacznik nad konturem."
   ,"settings.pingforit.direction_indicator_visible.tooltip": "Wskaźniki kierunku do znaczników poza ekranem.\nWyłączone: ukryj je.\nWłączone: wskazuj znaczniki poza ekranem."
   ,"settings.pingforit.mark_transparent_blocks.tooltip": "Wybieraj bloki według kształtu obrysu.\nWyłączone: używaj kształtu widocznego w Minecrafcie.\nWłączone: używaj kształtu obrysu, dzięki czemu można wybierać dekoracje."
   ,"settings.pingforit.mark_blacklisted_targets.tooltip": "Czy encje z czarnej listy mogą być wybierane?\nWyłączone: pomijaj encje z czarnej listy.\nWłączone: można je wybierać."

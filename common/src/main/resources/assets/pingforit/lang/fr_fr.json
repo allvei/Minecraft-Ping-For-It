@@ -101,6 +101,8 @@
 	"settings.pingforit.dropped_item_presentation_mode.tooltip": "Définit comment les objets au sol sont affichés.\\nIcône : affiche l’icône et masque le contour de l’entité.\\nContour : affiche le contour et masque l’icône.",
 	"settings.pingforit.dropped_item_presentation_mode.icon.tooltip": "Affiche l’icône à la place du contour.",
 	"settings.pingforit.dropped_item_presentation_mode.outline.tooltip": "Affiche le contour à la place de l’icône.",
+	"settings.pingforit.dropped_item_locator_over_outline": "Repère sur le contour",
+	"settings.pingforit.dropped_item_locator_over_outline.tooltip": "Définit si le repère des objets au sol peut recouvrir le contour de l’entité.\nDésactivé : masque le repère lorsqu’il recouvrirait un objet entouré plus petit.\nActivé : dessine toujours le repère sur le contour.",
 	"settings.pingforit.direction_indicator_visible": "Indicateur de Direction",
 	"settings.pingforit.direction_indicator_visible.tooltip": "Indicateurs de direction vers les marqueurs hors champ.\nDésactivé : les masquer.\nActivé : pointer vers les marqueurs hors champ.",
 	"settings.pingforit.mark_transparent_blocks": "Marquer les blocs transparents",

@@ -35,6 +35,7 @@ public class ClientConfig implements IConfig {
 	int pingDistance = ConfigDefaults.Client.PING_DISTANCE;
 	boolean itemIconVisible = ConfigDefaults.Client.ITEM_ICON_VISIBLE;
 	@Nullable DroppedItemPresentationMode droppedItemPresentationMode = ConfigDefaults.Client.DROPPED_ITEM_PRESENTATION_MODE;
+	boolean droppedItemLocatorOverOutline = ConfigDefaults.Client.DROPPED_ITEM_LOCATOR_OVER_OUTLINE;
 	boolean directionIndicatorVisible = ConfigDefaults.Client.DIRECTION_INDICATOR_VISIBLE;
 	boolean markTransparentBlocks = ConfigDefaults.Client.MARK_TRANSPARENT_BLOCKS;
 	boolean markBlacklistedTargets = ConfigDefaults.Client.MARK_BLACKLISTED_TARGETS;

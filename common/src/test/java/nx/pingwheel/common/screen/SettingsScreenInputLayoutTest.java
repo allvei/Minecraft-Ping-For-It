@@ -96,8 +96,8 @@ class SettingsScreenInputLayoutTest {
 			assertEquals("Oyuncu Bilgisi: Basılı Tut", player.getMessage().getString());
 			assertEquals("Takım Rengi: Tam", team.getMessage().getString());
 			assertPaired(screen, player, team);
-			list.setClampedScrollAmount(25);
-			assertEquals(25.0, list.getScrollAmount());
+			list.setClampedScrollAmount(50);
+			assertEquals(50.0, list.getScrollAmount());
 
 			click(screen, team);
 			assertEquals(TeamColorMode.DISABLED, fixture.config().getTeamColorMode());
@@ -120,12 +120,12 @@ class SettingsScreenInputLayoutTest {
 			assertSame(list, optionsList(screen));
 			assertEquals(original, widgets(screen), "reflow must retain every widget in its original order");
 			assertFocused(screen, team);
-			assertEquals(25.0, list.getScrollAmount(), "a new physical row must not reset the retained viewport");
+			assertEquals(50.0, list.getScrollAmount(), "a new physical row must not reset the retained viewport");
 			assertEquals(3, fixture.config().teamEdits);
 			assertEquals(3, fixture.options().saves);
 
 			fixture.options().onSave = null;
-			list.setClampedScrollAmount(50);
+			list.setClampedScrollAmount(75);
 			click(screen, team);
 
 			assertEquals(TeamColorMode.FULL, fixture.config().getTeamColorMode());
@@ -149,7 +149,7 @@ class SettingsScreenInputLayoutTest {
 			var team = cycleButton(screen, TeamColorMode.FULL);
 			Minecraft.getInstance().setLastInputType(InputType.KEYBOARD_ARROW);
 			focus(screen, team);
-			list.setClampedScrollAmount(25);
+			list.setClampedScrollAmount(50);
 			fixture.options().onSave = () -> {
 				if (fixture.config().getTeamColorMode() == TeamColorMode.LABELS_ONLY) {
 					assertPaired(screen, player, team);
@@ -166,14 +166,14 @@ class SettingsScreenInputLayoutTest {
 			}
 
 			assertStacked(screen, player, team);
-			assertEquals(25.0, list.getScrollAmount());
+			assertEquals(50.0, list.getScrollAmount());
 			assertEquals(3, fixture.config().teamEdits);
 			assertEquals(3, fixture.options().saves);
 			assertTrue(screen.keyPressed(257, 0, 0));
 			assertEquals(TeamColorMode.FULL, fixture.config().getTeamColorMode());
 			assertPaired(screen, player, team);
 			assertFocused(screen, team);
-			assertEquals(25.0, list.getScrollAmount());
+			assertEquals(50.0, list.getScrollAmount());
 			assertEquals(4, fixture.config().teamEdits);
 			assertEquals(4, fixture.options().saves);
 		});
@@ -188,7 +188,7 @@ class SettingsScreenInputLayoutTest {
 			var player = cycleButton(screen, PlayerInfoMode.HOLD);
 			var team = cycleButton(screen, TeamColorMode.FULL);
 			focus(screen, team);
-			list.setClampedScrollAmount(25);
+			list.setClampedScrollAmount(50);
 
 			team.setValue(TeamColorMode.LABELS_ONLY);
 			assertPaired(screen, player, team, "a programmatic message change alone must not reflow during input");
@@ -196,7 +196,7 @@ class SettingsScreenInputLayoutTest {
 
 			assertStacked(screen, player, team);
 			assertFocused(screen, team);
-			assertTrue(list.getScrollAmount() > 25, "the native list still owns wheel scrolling");
+			assertTrue(list.getScrollAmount() > 50, "the native list still owns wheel scrolling");
 			team.setValue(TeamColorMode.FULL);
 			assertTrue(screen.mouseScrolled(player.getX() + 5, player.getY() + 5, 0, 1));
 			assertPaired(screen, player, team);
@@ -260,7 +260,7 @@ class SettingsScreenInputLayoutTest {
 			var team = cycleButton(screen, TeamColorMode.FULL);
 			keyboardFocus(screen, team);
 			var list = optionsList(screen);
-			list.setClampedScrollAmount(25);
+			list.setClampedScrollAmount(50);
 
 			for (TeamColorMode expected : List.of(TeamColorMode.DISABLED, TeamColorMode.PING_ONLY, TeamColorMode.LABELS_ONLY)) {
 				assertTrue(screen.keyPressed(32, 0, 0));
@@ -270,7 +270,7 @@ class SettingsScreenInputLayoutTest {
 
 			assertStacked(screen, player, team);
 			assertFocused(screen, team);
-			assertEquals(25.0, list.getScrollAmount());
+			assertEquals(50.0, list.getScrollAmount());
 			assertGestureCancelled(screen);
 			assertTrue(screen.keyPressed(32, 0, 0));
 			assertPaired(screen, player, team);

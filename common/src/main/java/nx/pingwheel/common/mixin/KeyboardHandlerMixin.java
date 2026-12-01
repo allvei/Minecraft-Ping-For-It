@@ -3,7 +3,6 @@ package nx.pingwheel.common.mixin;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
-import nx.pingwheel.common.CommonClient;
 import nx.pingwheel.common.util.InputUtils;
 import nx.pingwheel.common.util.ToggleInputState;
 import org.jetbrains.annotations.NotNullByDefault;
@@ -28,12 +27,6 @@ public abstract class KeyboardHandlerMixin {
 		CallbackInfo callback) {
 		pingforit$toggleInput.beginCallback(action,
 			window == minecraft.getWindow().getWindow() && minecraft.isWindowActive(), minecraft.screen != null);
-	}
-
-	@Inject(method = "keyPress(JIIII)V", at = @At("HEAD"), cancellable = true)
-	private void pingforit$cancelOpenSelectorEscape(long window, int key, int scancode, int action, int modifiers,
-		CallbackInfo callback) {
-		if (CommonClient.INSTANCE.cancelOpenSelectorEscape(window, key, action)) callback.cancel();
 	}
 
 	@ModifyArg(method = "keyPress(JIIII)V", at = @At(value = "INVOKE",

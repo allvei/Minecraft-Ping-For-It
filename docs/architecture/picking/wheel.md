@@ -751,13 +751,6 @@ while the wheel is open, and an ordinary close may re-grab under that
 entitlement. The native input adapter exposes no screen facade, and the
 selector only reads virtual positions for its own GUI deltas.
 
-While the selector is open without a client screen, an Escape key press is
-consumed as a selector cancellation rather than opening the pause menu. This is
-a gameplay abort, not a screen handoff: selector ownership ends and a vanilla
-mouse grab released by the selector is reacquired immediately. Escape presses
-in a screen, while the window is unfocused, and key repeats keep their vanilla
-behavior.
-
 While the selector owns input for its current window, every scroll callback is
 consumed before vanilla can act on it, including in radial mode, for a
 horizontal-only delta, and for a zero vertical delta. Only the inventory list

@@ -1,8 +1,6 @@
 package nx.pingwheel.common.util;
 
-import nx.pingwheel.common.interaction.state.PingInteractionPhase;
 import org.junit.jupiter.api.Test;
-import org.lwjgl.glfw.GLFW;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -43,24 +41,6 @@ class PingClickArbitrationTest {
 		assertTrue(plan.consumeCustom());
 		assertTrue(plan.claims(false, true));
 		assertFalse(plan.claims(false, false));
-	}
-
-	@Test
-	void escapeCancellationRequiresAnOpenFocusedInGameSelectorPress() {
-		assertTrue(InputUtils.shouldCancelOpenSelectorEscape(PingInteractionPhase.WHEEL_OPEN,
-			7, 7, GLFW.GLFW_KEY_ESCAPE, GLFW.GLFW_PRESS, false, true));
-		assertFalse(InputUtils.shouldCancelOpenSelectorEscape(PingInteractionPhase.PRESSED,
-			7, 7, GLFW.GLFW_KEY_ESCAPE, GLFW.GLFW_PRESS, false, true));
-		assertFalse(InputUtils.shouldCancelOpenSelectorEscape(PingInteractionPhase.WHEEL_OPEN,
-			7, 7, GLFW.GLFW_KEY_ESCAPE, GLFW.GLFW_REPEAT, false, true));
-		assertFalse(InputUtils.shouldCancelOpenSelectorEscape(PingInteractionPhase.WHEEL_OPEN,
-			7, 7, GLFW.GLFW_KEY_A, GLFW.GLFW_PRESS, false, true));
-		assertFalse(InputUtils.shouldCancelOpenSelectorEscape(PingInteractionPhase.WHEEL_OPEN,
-			7, 8, GLFW.GLFW_KEY_ESCAPE, GLFW.GLFW_PRESS, false, true));
-		assertFalse(InputUtils.shouldCancelOpenSelectorEscape(PingInteractionPhase.WHEEL_OPEN,
-			7, 7, GLFW.GLFW_KEY_ESCAPE, GLFW.GLFW_PRESS, true, true));
-		assertFalse(InputUtils.shouldCancelOpenSelectorEscape(PingInteractionPhase.WHEEL_OPEN,
-			7, 7, GLFW.GLFW_KEY_ESCAPE, GLFW.GLFW_PRESS, false, false));
 	}
 
 }

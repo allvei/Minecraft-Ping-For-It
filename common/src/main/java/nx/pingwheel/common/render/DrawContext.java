@@ -67,8 +67,7 @@ public class DrawContext {
 		} else if (hasCustomTexture()) {
 			renderTextureWithOutline(PING_TEXTURE_ID, 12, color);
 		} else {
-			renderDefaultPingIcon(7, ICON_OUTLINE_BLACK);
-			renderDefaultPingIcon(5, color);
+			renderDefaultPingIconWithOutline(color);
 		}
 	}
 
@@ -90,8 +89,26 @@ public class DrawContext {
 	}
 
 	private void renderTextureWithOutline(ResourceLocation texture, int size, int color) {
-		renderTexture(texture, size + 2, ICON_OUTLINE_BLACK);
+		renderOutlineOffsets(() -> renderTexture(texture, size, ICON_OUTLINE_BLACK));
 		renderTexture(texture, size, color);
+	}
+
+	private void renderDefaultPingIconWithOutline(int color) {
+		renderOutlineOffsets(() -> renderDefaultPingIcon(5, ICON_OUTLINE_BLACK));
+		renderDefaultPingIcon(5, color);
+	}
+
+	/** Offset copies share the icon's exact raster size, avoiding center-dependent pixel snapping. */
+	private void renderOutlineOffsets(Runnable renderer) {
+		for (int x = -1; x <= 1; x++) {
+			for (int y = -1; y <= 1; y++) {
+				if (x == 0 && y == 0) continue;
+				matrices.pushPose();
+				matrices.translate(x, y, 0);
+				renderer.run();
+				matrices.popPose();
+			}
+		}
 	}
 
 	public void renderTexture(ResourceLocation texture, int size, int color) {

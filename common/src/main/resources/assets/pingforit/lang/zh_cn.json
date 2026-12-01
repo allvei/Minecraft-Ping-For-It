@@ -172,6 +172,8 @@
 	"value.pingforit.auto": "自动",
 	"value.pingforit.disabled": "关闭",
 	"value.pingforit.enabled": "开启",
+"value.pingforit.click": "点击",
+"value.pingforit.mouse_movement": "鼠标移动",
 	"value.pingforit.always": "始终",
 	"value.pingforit.compact": "简洁",
 	"value.pingforit.hold": "按住",
@@ -408,6 +410,10 @@
   ,"settings.pingforit.spatial_selector.stroke.tooltip": "进入子菜单或浏览物品栏列表侧面所需的移动距离。\n减少值：更快进入或移动。\n增加值：需要更多移动。"
   ,"settings.pingforit.spatial_selector.dwell_millis": "进入停顿时长：%s"
   ,"settings.pingforit.spatial_selector.dwell_millis.tooltip": "在选项上停留多久才打开子菜单。\n减少值：更快打开。\n增加值：需要停留更久。"
+  ,"settings.pingforit.wheel_navigation_mode": "转盘导航"
+  ,"settings.pingforit.wheel_navigation_mode.tooltip": "转盘分区和动作如何激活。\n点击：左键点击聚焦条目。\n鼠标移动：使用传统停留和转向手势。"
+  ,"settings.pingforit.wheel_navigation_mode.click.tooltip": "使用点击进行导航和动作。"
+  ,"settings.pingforit.wheel_navigation_mode.mouse_movement.tooltip": "使用传统鼠标移动。"
   ,"settings.pingforit.spatial_selector.root_distance": "根菜单距离：%s"
   ,"settings.pingforit.spatial_selector.root_distance.tooltip": "根菜单选项与中心的距离。\n减少值：根菜单更靠近中心。\n增加值：根菜单更向外展开。"
   ,"settings.pingforit.spatial_selector.submenu_radius_scale": "子圆盘大小：%s"

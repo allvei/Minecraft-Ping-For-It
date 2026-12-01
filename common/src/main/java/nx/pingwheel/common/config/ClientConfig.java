@@ -35,6 +35,7 @@ public class ClientConfig implements IConfig {
 	int pingDistance = ConfigDefaults.Client.PING_DISTANCE;
 	boolean itemIconVisible = ConfigDefaults.Client.ITEM_ICON_VISIBLE;
 	boolean directionIndicatorVisible = ConfigDefaults.Client.DIRECTION_INDICATOR_VISIBLE;
+	@Nullable WheelNavigationMode wheelNavigationMode = ConfigDefaults.Client.WHEEL_NAVIGATION_MODE;
 	boolean markTransparentBlocks = ConfigDefaults.Client.MARK_TRANSPARENT_BLOCKS;
 	boolean markBlacklistedTargets = ConfigDefaults.Client.MARK_BLACKLISTED_TARGETS;
 	boolean markFluids = ConfigDefaults.Client.MARK_FLUIDS;
@@ -304,6 +305,7 @@ public class ClientConfig implements IConfig {
 		// Gson maps unknown enum names to null. Recover them locally so malformed
 		// client data never selects a new geometry route accidentally.
 		entityBlockRenderMode = EntityBlockRenderMode.effective(entityBlockRenderMode);
+		wheelNavigationMode = WheelNavigationMode.effective(wheelNavigationMode);
 
 		if (spatialSelector == null) spatialSelector = new SpatialSelectorSettings();
 		spatialSelector.validate();

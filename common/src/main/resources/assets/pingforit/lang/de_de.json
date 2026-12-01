@@ -174,6 +174,8 @@
 	"value.pingforit.auto": "Auto",
 	"value.pingforit.disabled": "Deaktiviert",
 	"value.pingforit.enabled": "Aktiviert",
+"value.pingforit.click": "Klicken",
+"value.pingforit.mouse_movement": "Mausbewegung",
 	"value.pingforit.global": "Global",
 	"value.pingforit.team_only": "Nur Team",
 	"value.pingforit.all": "Alle",
@@ -409,6 +411,10 @@
   ,"settings.pingforit.spatial_selector.stroke.tooltip": "Wie weit man sich bewegen muss, um ein Untermenü zu öffnen oder in der Inventarliste zur Seite zu wechseln.\nVerringern: früher öffnen oder wechseln.\nErhöhen: mehr Bewegung erfordern."
   ,"settings.pingforit.spatial_selector.dwell_millis": "Pause zum Öffnen: %s"
   ,"settings.pingforit.spatial_selector.dwell_millis.tooltip": "Wie lange auf einer Option verweilt werden muss, bevor ihr Untermenü öffnet.\nVerringern: früher öffnen.\nErhöhen: längeres Verweilen erfordern."
+  ,"settings.pingforit.wheel_navigation_mode": "Radnavigation"
+  ,"settings.pingforit.wheel_navigation_mode.tooltip": "Wie Radbereiche und Aktionen aktiviert werden.\nKlicken: fokussierte Einträge anklicken.\nMausbewegung: klassische Verweil- und Drehgesten."
+  ,"settings.pingforit.wheel_navigation_mode.click.tooltip": "Klicks für Radnavigation und Aktionen verwenden."
+  ,"settings.pingforit.wheel_navigation_mode.mouse_movement.tooltip": "Klassische Mausbewegung verwenden."
   ,"settings.pingforit.spatial_selector.root_distance": "Abstand des Hauptmenüs: %s"
   ,"settings.pingforit.spatial_selector.root_distance.tooltip": "Wie weit die Optionen des Hauptmenüs von der Mitte entfernt sind.\nVerringern: Hauptoptionen nach innen rücken.\nErhöhen: Hauptoptionen weiter nach außen verteilen."
   ,"settings.pingforit.spatial_selector.submenu_radius_scale": "Größe der Untermenüs: %s"

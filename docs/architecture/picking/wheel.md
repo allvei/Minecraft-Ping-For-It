@@ -333,8 +333,9 @@ physical mouse deltas are added to it subject to confinement and the
 list pointer. The renderer draws the bounded shared trail history according to
 the active pointer or followed-option ownership in
 [native selector presentation](#native-selector-presentation).
-A focused branch is entered by an explicit left click or by one of two
-admitted gestures. The click opens the child immediately at the current
+In click mode, a focused branch is entered by an explicit left click. In legacy
+mouse-movement mode, it is entered by one of two admitted gestures. The modes
+are mutually exclusive. In mouse-movement mode, a stationary dwell The click opens the child immediately at the current
 pointer. A stationary dwell enters it after the dwell threshold, requiring
 prior pointer travel beyond the stroke distance plus an additional minimum
 travel. A qualified direction turn
@@ -348,7 +349,7 @@ empty focus, or external inventory surface activates nothing. Movement that sati
 neither admitted gesture enters no branch, and a rebase or focus change clears
 any pending turn corner. A focused Back uses the same dwell when hover is
 disabled and the [Back-hover](#back-hover-return-state) state when hover is
-enabled. An explicit click on focused Back likewise returns one radial level.
+enabled. In click mode, an explicit click on focused Back likewise returns one radial level, and a click on a focused action commits it through the ordinary release pipeline.
 With hover disabled, a reverse stroke back toward the parent origin
 pops one radial level; row-anchored external menus do not retrace. A user pop arms a
 fresh-stroke requirement so a stationary pointer cannot re-enter the same

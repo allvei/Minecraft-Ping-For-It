@@ -526,7 +526,7 @@ class SpatialControllerTest {
 		moveToBearing(controller, new SpatialController.Point(0, 0), 90.0, 150.0, 10);
 		assertEquals("content", controller.snapshot().focusId());
 
-		assertTrue(controller.click(20));
+		assertEquals(SpatialController.Click.NAVIGATION, controller.click(20));
 
 		assertEquals(2, controller.snapshot().menus().size());
 		assertEquals("content", controller.snapshot().menus().getLast().entryChoiceId());
@@ -536,18 +536,33 @@ class SpatialControllerTest {
 	@Test
 	void clickIgnoresLeavesReservedEntriesEmptyFocusAndExternalSurfaces() {
 		var controller = new SpatialController(root(), tuning(10_000, false, 500));
-		assertFalse(controller.click(0), "no active session");
+		assertEquals(SpatialController.Click.NONE, controller.click(0), "no active session");
 		controller.start(0);
-		assertFalse(controller.click(10), "no focused entry");
+		assertEquals(SpatialController.Click.NONE, controller.click(10), "no focused entry");
 		moveToBearing(controller, new SpatialController.Point(0, 0), 0.0, 150.0, 20);
 		assertEquals("danger", controller.snapshot().focusId());
-		assertFalse(controller.click(30), "committing leaves stay release-owned");
+		assertEquals(SpatialController.Click.ACTION, controller.click(30), "committing leaves are click-activatable");
 		moveToBearing(controller, new SpatialController.Point(0, 0), 45.0, 150.0, 40);
 		assertEquals("reserved-ne", controller.snapshot().focusId());
-		assertFalse(controller.click(50), "reserved entries are inert");
+		assertEquals(SpatialController.Click.NONE, controller.click(50), "reserved entries are inert");
 		controller.enterExternal(SpatialMenu.of("external"), 100, 0, 60);
 		controller.useExternalSurface();
-		assertFalse(controller.click(70), "external inventory surfaces own their own click behavior");
+		assertEquals(SpatialController.Click.NONE, controller.click(70), "external inventory surfaces own their own click behavior");
+	}
+
+	@Test
+	void clickModeDisablesDwellTurnAndBackHoverNavigation() {
+		var controller = new SpatialController(root(), tuning(100, true, 200));
+		controller.mouseNavigation(false);
+		controller.start(0);
+		moveToBearing(controller, new SpatialController.Point(0, 0), 90.0, 150.0, 10);
+		controller.tick(500);
+		assertEquals(1, controller.snapshot().menus().size(), "dwell is inactive in click mode");
+		assertEquals(0.0, controller.snapshot().hoverProgress(), "Back-hover is inactive in click mode");
+		controller.movePhysical(100, 0, 510);
+		controller.movePhysical(10, 0, 520);
+		controller.tick(720);
+		assertEquals(1, controller.snapshot().menus().size(), "turn gestures are inactive in click mode");
 	}
 
 	@Test

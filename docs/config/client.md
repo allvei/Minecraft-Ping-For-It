@@ -94,6 +94,7 @@ default.
 | `markFluids` | boolean | Persistent fluid-selection policy, initialized disabled; see [selection policy](../architecture/picking/selection_policy.md). |
 | `playerInfoMode` | `HOLD`, `DISABLED`, `ALWAYS`, or `COMPACT` | Player-author presentation: `HOLD` shows verbose information while the player-list key is held; `ALWAYS` keeps it verbose; `COMPACT` puts the author in the distance label; `DISABLED` omits it. |
 | `teamColorMode` | `FULL`, `DISABLED`, `PING_ONLY`, or `LABELS_ONLY` | Whether team coloring applies to both ping and labels, neither, only the ping, or only labels. |
+| `wheelNavigationMode` | `CLICK` or `MOUSE_MOVEMENT` | Wheel navigation input mode. `CLICK` activates focused branches, Back, and actions with left clicks; `MOUSE_MOVEMENT` uses legacy dwell, turn, retrace, and hover navigation. The modes are mutually exclusive. |
 | `entityBlockRenderMode` | `ALL`, `COMPATIBLE`, or `VOXEL_SHAPE_ONLY` | Local entity-block geometry route. [Geometry sources](../architecture/geometry/geometry_sources.md) owns route and outcome semantics. When decoding persisted input, an explicit `null` or unknown value normalizes to `COMPATIBLE`; a missing field is initialized by the config model. |
 
 ### Spatial selector interaction

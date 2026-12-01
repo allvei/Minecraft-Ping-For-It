@@ -178,6 +178,8 @@
 	"value.pingforit.auto": "Auto",
 	"value.pingforit.disabled": "Disabled",
 	"value.pingforit.enabled": "Enabled",
+"value.pingforit.click": "Click",
+"value.pingforit.mouse_movement": "Mouse Movement",
 	"value.pingforit.global": "Global",
 	"value.pingforit.team_only": "Team Only",
 	"value.pingforit.all": "All",
@@ -410,6 +412,10 @@
   ,"settings.pingforit.spatial_selector.stroke.tooltip": "How far to move to enter a submenu or move sideways through the inventory list.\nDecrease: enter or navigate sooner.\nIncrease: need more movement."
   ,"settings.pingforit.spatial_selector.dwell_millis": "Entry Dwell: %s"
   ,"settings.pingforit.spatial_selector.dwell_millis.tooltip": "How long to rest on an option before its submenu opens.\nDecrease: open sooner.\nIncrease: require a longer pause."
+  ,"settings.pingforit.wheel_navigation_mode": "Wheel Navigation"
+  ,"settings.pingforit.wheel_navigation_mode.tooltip": "How wheel sections and actions activate.\nClick: left-click focused entries.\nMouse Movement: use legacy dwell and turn gestures."
+  ,"settings.pingforit.wheel_navigation_mode.click.tooltip": "Use left clicks for wheel navigation and actions."
+  ,"settings.pingforit.wheel_navigation_mode.mouse_movement.tooltip": "Use legacy mouse movement for wheel navigation."
   ,"settings.pingforit.spatial_selector.root_distance": "Root Menu Distance: %s"
   ,"settings.pingforit.spatial_selector.root_distance.tooltip": "How far root menu choices sit from the center.\nDecrease: bring root choices inward.\nIncrease: spread root choices outward."
   ,"settings.pingforit.spatial_selector.submenu_radius_scale": "Submenu Size: %s"

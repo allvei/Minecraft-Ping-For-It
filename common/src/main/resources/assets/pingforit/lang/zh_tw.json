@@ -139,6 +139,8 @@
 	"value.pingforit.auto": "自動",
 	"value.pingforit.disabled": "已停用",
 	"value.pingforit.enabled": "已啟用",
+"value.pingforit.click": "點擊",
+"value.pingforit.mouse_movement": "滑鼠移動",
 	"value.pingforit.always": "永遠",
 	"value.pingforit.compact": "精簡",
 	"value.pingforit.hold": "按住",
@@ -374,6 +376,10 @@
   ,"settings.pingforit.spatial_selector.stroke.tooltip": "進入子選單或在物品欄列表中向側面移動所需的距離。\n減少值：更快進入或移動。\n增加值：需要更多移動。"
   ,"settings.pingforit.spatial_selector.dwell_millis": "進入停頓時間：%s"
   ,"settings.pingforit.spatial_selector.dwell_millis.tooltip": "停留在選項上多久才開啟子選單。\n減少值：更快開啟。\n增加值：需要停留更久。"
+  ,"settings.pingforit.wheel_navigation_mode": "轉盤導覽"
+  ,"settings.pingforit.wheel_navigation_mode.tooltip": "轉盤分區和動作如何啟動。\n點擊：左鍵點擊聚焦項目。\n滑鼠移動：使用傳統停留和轉向手勢。"
+  ,"settings.pingforit.wheel_navigation_mode.click.tooltip": "使用點擊導覽和動作。"
+  ,"settings.pingforit.wheel_navigation_mode.mouse_movement.tooltip": "使用傳統滑鼠移動。"
   ,"settings.pingforit.spatial_selector.root_distance": "主選單距離：%s"
   ,"settings.pingforit.spatial_selector.root_distance.tooltip": "主選單選項與中心的距離。\n減少值：主選單更靠近中心。\n增加值：主選單更向外展開。"
   ,"settings.pingforit.spatial_selector.submenu_radius_scale": "子選單大小：%s"

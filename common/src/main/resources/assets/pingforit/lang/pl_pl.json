@@ -139,6 +139,8 @@
 	"value.pingforit.auto": "Automatyczny",
 	"value.pingforit.disabled": "Wyłączony",
 	"value.pingforit.enabled": "Włączony",
+"value.pingforit.click": "Klikanie",
+"value.pingforit.mouse_movement": "Ruch myszy",
 	"value.pingforit.always": "Zawsze",
 	"value.pingforit.compact": "Skrócone",
 	"value.pingforit.hold": "Przytrzymaj",
@@ -372,6 +374,10 @@
   ,"settings.pingforit.spatial_selector.stroke.tooltip": "Jak daleko przesunąć, aby wejść do podmenu lub przejść w bok po liście ekwipunku.\nZmniejsz: szybsze wejście lub nawigacja.\nZwiększ: wymaga więcej ruchu."
   ,"settings.pingforit.spatial_selector.dwell_millis": "Pauza wejścia: %s"
   ,"settings.pingforit.spatial_selector.dwell_millis.tooltip": "Jak długo zatrzymać się na opcji, zanim otworzy się jej podmenu.\nZmniejsz: szybsze otwarcie.\nZwiększ: wymaga dłuższego zatrzymania."
+  ,"settings.pingforit.wheel_navigation_mode": "Nawigacja koła"
+  ,"settings.pingforit.wheel_navigation_mode.tooltip": "Jak aktywowane są sekcje i akcje.\nKlikanie: klikaj wybrane pozycje.\nRuch myszy: klasyczne gesty."
+  ,"settings.pingforit.wheel_navigation_mode.click.tooltip": "Używaj kliknięć."
+  ,"settings.pingforit.wheel_navigation_mode.mouse_movement.tooltip": "Używaj klasycznego ruchu myszy."
   ,"settings.pingforit.spatial_selector.root_distance": "Odległość menu głównego: %s"
   ,"settings.pingforit.spatial_selector.root_distance.tooltip": "Odległość głównych opcji menu od środka.\nZmniejsz: przybliż główne opcje.\nZwiększ: rozsuń główne opcje."
   ,"settings.pingforit.spatial_selector.submenu_radius_scale": "Rozmiar podmenu: %s"

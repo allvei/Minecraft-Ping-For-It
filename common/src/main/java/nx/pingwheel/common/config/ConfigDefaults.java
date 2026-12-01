@@ -35,6 +35,7 @@ public final class ConfigDefaults {
 		public static final TeamColorMode TEAM_COLOR_MODE = TeamColorMode.FULL;
 		/** Fresh configs use ALL; invalid or null persisted modes recover to COMPATIBLE. */
 		public static final EntityBlockRenderMode ENTITY_BLOCK_RENDER_MODE = EntityBlockRenderMode.ALL;
+		public static final WheelNavigationMode WHEEL_NAVIGATION_MODE = WheelNavigationMode.MOUSE_MOVEMENT;
 		public static final EntityBlockRenderMode RECOVERY_ENTITY_BLOCK_RENDER_MODE = EntityBlockRenderMode.COMPATIBLE;
 
 		public static final int CONFIGURATION_NOTICE_SIZE = 100;

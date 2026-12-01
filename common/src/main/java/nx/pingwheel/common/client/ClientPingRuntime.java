@@ -42,6 +42,8 @@ import nx.pingwheel.common.chat.ContentChatComposer;
 import nx.pingwheel.common.chat.PendingContentChatController;
 import nx.pingwheel.common.presentation.PresentationReceiptContent;
 import nx.pingwheel.common.config.ClientConfig;
+import nx.pingwheel.common.config.ConfigDefaults;
+import nx.pingwheel.common.config.WheelNavigationMode;
 import nx.pingwheel.common.core.GameContext;
 import nx.pingwheel.common.diagnostics.DiagnosticChannel;
 import nx.pingwheel.common.diagnostics.Diagnostics;
@@ -274,6 +276,7 @@ public final class ClientPingRuntime {
 	private final SpatialOverlayRenderer.Session selectorPaint = new SpatialOverlayRenderer.Session();
 	private final Map<String, CapturedPingContext> selectorContexts = new LinkedHashMap<>();
 	private SpatialSelectorSettings.Snapshot selectorSettings;
+	private WheelNavigationMode selectorNavigationMode = ConfigDefaults.Client.WHEEL_NAVIGATION_MODE;
 	private RaycastPolicy selectorPolicy;
 	private double selectorNativeDistance, selectorPingDistance;
 	private PreciseCaptureRefresh preciseRefresh;
@@ -781,6 +784,7 @@ public final class ClientPingRuntime {
 		baselineMenuOpened = false;
 		ClientConfig config = ClientConfig.HANDLER.getConfig();
 		selectorSettings = config.getSpatialSelector().snapshot();
+		selectorNavigationMode = config.getWheelNavigationMode();
 		if (config.isGestureSkipHoldEnabled()) {
 			gestureSkipHold.begin(rawPressTimestamp, selectorSettings.gestureSkipHoldMillis(), selectorSettings.deadzone());
 		}
@@ -1229,6 +1233,7 @@ public final class ClientPingRuntime {
 				}
 			}, interactionAccess.listGeometry(selectorStyle));
 		selector = opened;
+		opened.mouseNavigation(selectorNavigationMode == WheelNavigationMode.MOUSE_MOVEMENT);
 		Object level = interactionAccess.lifecycle().level();
 		opened.beginLivePrecise(context.token(), level);
 		var token = context.token();
@@ -1466,7 +1471,8 @@ public final class ClientPingRuntime {
 		if (!selectorInput.ownsEvent(window, frame.get())) return false;
 		long now = timeSource.nowMillis();
 		constrainSelector(frame.get(), now);
-		selector.click(now);
+		if (selectorNavigationMode == WheelNavigationMode.CLICK
+			&& selector.click(now) == nx.pingwheel.common.client.spatial.SpatialController.Click.ACTION) baselineRelease();
 		return true;
 	}
 

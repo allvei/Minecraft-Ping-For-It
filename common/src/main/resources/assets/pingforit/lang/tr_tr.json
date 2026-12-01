@@ -139,6 +139,8 @@
 	"value.pingforit.auto": "Otomatik",
 	"value.pingforit.disabled": "Kapalı",
 	"value.pingforit.enabled": "Açık",
+"value.pingforit.click": "Tıklama",
+"value.pingforit.mouse_movement": "Fare Hareketi",
 	"value.pingforit.always": "Her Zaman",
 	"value.pingforit.compact": "Özet",
 	"value.pingforit.hold": "Basılı Tut",
@@ -372,6 +374,10 @@
   ,"settings.pingforit.spatial_selector.stroke.tooltip": "Alt menüye girmek veya envanter listesinde yana hareket etmek için ne kadar ilerlemek gerektiği.\nAzalt: daha erken girer veya hareket eder.\nArtır: daha fazla hareket gerekir."
   ,"settings.pingforit.spatial_selector.dwell_millis": "Giriş bekleme süresi: %s"
   ,"settings.pingforit.spatial_selector.dwell_millis.tooltip": "Bir seçeneğin alt menüsü açılmadan önce üzerinde ne kadar durulacağı.\nAzalt: daha erken açılır.\nArtır: daha uzun duraklama gerekir."
+  ,"settings.pingforit.wheel_navigation_mode": "Tekerlek Gezintisi"
+  ,"settings.pingforit.wheel_navigation_mode.tooltip": "Bölümler ve eylemler nasıl etkinleşir.\nTıklama: odaklı girdilere sol tık.\nFare Hareketi: eski bekleme ve dönme hareketleri."
+  ,"settings.pingforit.wheel_navigation_mode.click.tooltip": "Tıklamayı kullan."
+  ,"settings.pingforit.wheel_navigation_mode.mouse_movement.tooltip": "Eski fare hareketini kullan."
   ,"settings.pingforit.spatial_selector.root_distance": "Kök menü uzaklığı: %s"
   ,"settings.pingforit.spatial_selector.root_distance.tooltip": "Kök menü seçeneklerinin merkezden ne kadar uzakta durduğu.\nAzalt: kök seçenekleri merkeze yaklaştırır.\nArtır: kök seçenekleri dışa doğru yayar."
   ,"settings.pingforit.spatial_selector.submenu_radius_scale": "Alt menü boyutu: %s"

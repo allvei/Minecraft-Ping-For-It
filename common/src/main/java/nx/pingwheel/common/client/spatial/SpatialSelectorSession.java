@@ -394,11 +394,13 @@ public final class SpatialSelectorSession<R> implements NativeSelectorInput.Sink
 
 
 	/** Explicit left-click navigation for radial branches; streamed inventory rows keep their release gesture. */
-	public boolean click(long nowMillis) {
-		if (!active || isListActive()) return false;
-		boolean activated = radial.click(nowMillis);
-		if (activated) synchronizeNavigation(nowMillis);
-		return activated;
+	public void mouseNavigation(boolean enabled) { radial.mouseNavigation(enabled); }
+
+	public SpatialController.Click click(long nowMillis) {
+		if (!active || isListActive()) return SpatialController.Click.NONE;
+		var result = radial.click(nowMillis);
+		if (result != SpatialController.Click.NONE) synchronizeNavigation(nowMillis);
+		return result;
 	}
 
 	public void tick(long nowMillis) {

@@ -1408,6 +1408,7 @@ class ClientPingRuntimeInteractionTest {
 		assertEquals(1, f.creates().size());
 	}
 	@Test void ownedLeftClickImmediatelyEntersBranchAndUnusedClicksStayOwned() {
+		ClientConfig.HANDLER.getConfig().setWheelNavigationMode(nx.pingwheel.common.config.WheelNavigationMode.CLICK);
 		Fixture f = new Fixture();
 		assertFalse(f.runtime.onMousePress(1, 0, 1));
 		f.press(0); f.frame(250, true); f.prime();
@@ -1420,6 +1421,7 @@ class ClientPingRuntimeInteractionTest {
 		assertFalse(f.runtime.onMousePress(2, 0, 1), "another window is not selector-owned");
 		assertFalse(f.runtime.onMousePress(1, 1, 1), "non-left buttons are not consumed");
 		assertFalse(f.runtime.onMousePress(1, 0, 0), "raw releases remain available to their bindings");
+		ClientConfig.HANDLER.getConfig().setWheelNavigationMode(nx.pingwheel.common.config.WheelNavigationMode.MOUSE_MOVEMENT);
 	}
 
 	@Test void resizeCaptureAndInvalidDimensionsReprimeWithoutSyntheticTravelAndScrollIsOwned() {

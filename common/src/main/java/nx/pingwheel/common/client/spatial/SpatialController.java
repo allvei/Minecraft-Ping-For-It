@@ -28,6 +28,7 @@ import nx.pingwheel.common.client.spatial.BackHoverController.Result;
  * callback; {@link Snapshot} is the read model a rectangular renderer consumes.
  */
 public final class SpatialController {
+	public enum Click { NONE, NAVIGATION, ACTION }
 
 	/** Prototype runtime policy constants, not player-facing settings. */
 	private static final double DWELL_MIN_TRAVEL = 8.0;
@@ -203,6 +204,7 @@ public final class SpatialController {
 	private final BackHoverController hover = new BackHoverController();
 
 	private boolean active;
+	private boolean mouseNavigationEnabled = true;
 	private Point pointer = new Point(0.0, 0.0);
 	private final List<Point> trail = new ArrayList<>();
 	private final List<MenuState> stack = new ArrayList<>();
@@ -313,14 +315,14 @@ public final class SpatialController {
 
 		// A thin reverse-stroke corridor can pop an ordinary radial; row-anchored
 		// (inventory) menus are excluded and hover mode owns Back instead.
-		if (retracing(menu, previous)) {
+		if (mouseNavigationEnabled && retracing(menu, previous)) {
 			pop(nowMillis);
 			return;
 		}
 
 		Resolved before = menu.focus;
 		double radiusBefore = distance(menu.origin, previous);
-		boolean branchable = before != null && !before.disabled() && (before.branch() || before.back());
+		boolean branchable = mouseNavigationEnabled && before != null && !before.disabled() && (before.branch() || before.back());
 
 		if (branchable
 			&& radiusBefore >= tuning.stroke()
@@ -426,19 +428,22 @@ public final class SpatialController {
 	 * their child immediately and Back returns one level; committing leaves,
 	 * disabled/reserved entries, external surfaces, and empty focus are inert.
 	 */
-	public boolean click(long nowMillis) {
-		if (!active) return false;
+	public void mouseNavigation(boolean enabled) { mouseNavigationEnabled = enabled; }
+
+	public Click click(long nowMillis) {
+		if (!active) return Click.NONE;
 
 		MenuState menu = activeMenu();
-		if (menu.surface) return false;
+		if (menu.surface) return Click.NONE;
 
 		Resolved choice = focusAt(menu);
-		if (choice == null || choice.disabled() || choice.reserved()) return false;
-		if (choice.back()) return pop(nowMillis);
-		if (!choice.branch()) return false;
-
-		enter(choice, nowMillis);
-		return true;
+		if (choice == null || choice.disabled() || choice.reserved()) return Click.NONE;
+		if (choice.back()) return pop(nowMillis) ? Click.NAVIGATION : Click.NONE;
+		if (choice.branch()) {
+			enter(choice, nowMillis);
+			return Click.NAVIGATION;
+		}
+		return choice.action() == null ? Click.NONE : Click.ACTION;
 	}
 
 	/** Cancels the session without an action; returns whether one was active. */
@@ -810,6 +815,7 @@ public final class SpatialController {
 	}
 
 	private boolean updateHover(long nowMillis, boolean physicalMovement) {
+		if (!mouseNavigationEnabled) { hoverProgress = 0.0; return false; }
 		MenuState menu = activeMenu();
 		boolean backFocused = menu.surface ? menu.externalBackFocus : menu.focus != null && menu.focus.back();
 		Result result = hover.update(menu.menu.id() + ":alignment:" + hoverAlignment, backFocused, nowMillis, physicalMovement);
@@ -825,6 +831,7 @@ public final class SpatialController {
 	}
 
 	private void maybeDwell(long nowMillis) {
+		if (!mouseNavigationEnabled) return;
 		MenuState menu = activeMenu();
 		Resolved choice = menu.focus;
 

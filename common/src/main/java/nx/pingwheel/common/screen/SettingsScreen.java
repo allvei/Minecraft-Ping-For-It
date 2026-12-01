@@ -38,6 +38,7 @@ import nx.pingwheel.common.config.InventorySizeScale;
 import nx.pingwheel.common.config.ServerConfigUpdate;
 import nx.pingwheel.common.config.SpatialSelectorSettings;
 import nx.pingwheel.common.config.TeamColorMode;
+import nx.pingwheel.common.config.WheelNavigationMode;
 import nx.pingwheel.common.diagnostics.DiagnosticSide;
 import nx.pingwheel.common.diagnostics.Diagnostics;
 import nx.pingwheel.common.diagnostics.LoggingProfile;
@@ -860,6 +861,7 @@ public class SettingsScreen extends OptionsSubScreen {
 			case SPATIAL_DEADZONE -> this.getSpatialDeadzoneOption();
 			case SPATIAL_STROKE -> this.getSpatialStrokeOption();
 			case SPATIAL_DWELL_MILLIS -> this.getSpatialDwellOption();
+			case WHEEL_NAVIGATION_MODE -> this.getWheelNavigationModeOption();
 			case SPATIAL_HOVER_ENABLED -> this.getSpatialHoverEnabledOption();
 			case SPATIAL_HOVER_MILLIS -> this.getSpatialHoverMillisOption();
 			case SPATIAL_CONTENT_INTENT_ENABLED -> this.getSpatialContentIntentEnabledOption();
@@ -2869,6 +2871,15 @@ public class SettingsScreen extends OptionsSubScreen {
 		SpatialSelectorSettings selector = config.getSpatialSelector();
 		return this.spatialDistanceOption("stroke", MIN_STROKE, MAX_STROKE, STROKE_STEP,
 			selector::getStroke, selector::setStroke);
+	}
+
+
+	private OptionInstance<WheelNavigationMode> getWheelNavigationModeOption() {
+		final var text = LanguageUtils.settings("wheel_navigation_mode");
+		return OptionUtils.ofEnum(text.getKey(), WheelNavigationMode.class,
+			mode -> LanguageUtils.of("value", mode.toString()).get(),
+			mode -> text.path(mode.toString(), "tooltip").get(),
+			config::getWheelNavigationMode, config::setWheelNavigationMode);
 	}
 
 	private OptionInstance<Integer> getSpatialDwellOption() {

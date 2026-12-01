@@ -76,7 +76,7 @@ class DirectionIndicatorGeometryTest {
 		var safeBottomRight = new Vec2(422f, 180f);
 
 		assertLanding(new ScreenPos(500f, 120f, 1f), safeTopLeft, safeBottomRight,
-			0.0956929f, 422f, 112.513f);
+			0.0956929f, 422f, 120f);
 		assertLanding(new ScreenPos(213.5f, 260f, 1f), safeTopLeft, safeBottomRight,
 			(float)(Math.PI / 2.0), 213.5f, 180f);
 	}

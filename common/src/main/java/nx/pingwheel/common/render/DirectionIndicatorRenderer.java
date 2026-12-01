@@ -23,6 +23,10 @@ public class DirectionIndicatorRenderer {
 		safeZoneBottomRight = new Vec2(screenSize.x - config.getSafeZoneRight(), screenSize.y - config.getSafeZoneBottom());
 	}
 
+	public static boolean isOffScreen(nx.pingwheel.common.math.ScreenPos screenPos) {
+		return screenPos.isBehindCamera() || !screenPos.isInBounds(safeZoneTopLeft, safeZoneBottomRight);
+	}
+
 	public static void draw(DrawContext ctx, MarkerView ping) {
 		final var config = ClientConfig.HANDLER.getConfig();
 		final var screenPos = ping.getScreenPos();
@@ -32,7 +36,7 @@ public class DirectionIndicatorRenderer {
 		}
 
 		final var behindCamera = screenPos.isBehindCamera();
-		final var isOffScreen = behindCamera || !screenPos.isInBounds(Vec2.ZERO, screenSize);
+		final var isOffScreen = isOffScreen(screenPos);
 
 		if (!isOffScreen) {
 			return;
@@ -44,8 +48,6 @@ public class DirectionIndicatorRenderer {
 		final var pingSize = config.getPingSize() / 100f;
 		final var pingAngle = placement.angle();
 		final var edgePosition = placement.edgePosition();
-		final var indicatorOffsetX = Math.cos(pingAngle + Math.PI) * 12;
-		final var indicatorOffsetY = Math.sin(pingAngle + Math.PI) * 12;
 
 		m.pushPose();
 		{
@@ -55,20 +57,19 @@ public class DirectionIndicatorRenderer {
 
 			m.pushPose();
 			{
-				m.scale(pingScale, pingScale, 1f);
-				m.translate(indicatorOffsetX, indicatorOffsetY, 0);
-				ctx.renderPing(ping.getItemStack(), config.isItemIconVisible(), pingColor);
-			}
-			m.popPose();
-
-			m.pushPose();
-			{
 				MathUtils.rotateZ(m, pingAngle);
 				m.scale(pingSize, pingSize, 1f);
 
 				m.scale(0.25f, 0.25f, 1f);
 				m.translate(-5f, 0f, 0f);
 				ctx.renderArrowIcon(pingColor);
+			}
+			m.popPose();
+
+			m.pushPose();
+			{
+				m.scale(pingScale, pingScale, 1f);
+				ctx.renderPing(ping.getItemStack(), config.isItemIconVisible(), pingColor);
 			}
 			m.popPose();
 		}

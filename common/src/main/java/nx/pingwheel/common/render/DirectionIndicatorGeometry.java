@@ -23,8 +23,11 @@ final class DirectionIndicatorGeometry {
 				screenPos.x - (safeZoneTopLeft.x + safeZoneBottomRight.x) * 0.5f,
 				screenPos.y - (safeZoneTopLeft.y + safeZoneBottomRight.y) * 0.5f);
 		final var angle = (float)Math.atan2(direction.y, direction.x);
-		final var edgePosition = MathUtils.calculateAngleRectIntersection(
-			angle, safeZoneTopLeft, safeZoneBottomRight);
+		final var edgePosition = screenPos.isBehindCamera()
+			? MathUtils.calculateAngleRectIntersection(angle, safeZoneTopLeft, safeZoneBottomRight)
+			: new Vec2(
+				Math.clamp(screenPos.x, safeZoneTopLeft.x, safeZoneBottomRight.x),
+				Math.clamp(screenPos.y, safeZoneTopLeft.y, safeZoneBottomRight.y));
 
 		return new Placement(angle, edgePosition);
 	}

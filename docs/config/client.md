@@ -369,7 +369,10 @@ sent. A successful local save is not a server acknowledgement; see
 For a target behind the camera, the arrow uses the camera's projection center
 for its bearing and the safe-area boundary for its placement. For an off-screen
 target in front of the camera, the arrow uses the center of the safe area for its
-bearing instead.
+bearing, while the locator position is the projected screen position clamped to
+the safe area. Direction-indicator ownership begins at that safe-area boundary,
+so only one locator icon is painted for a marker and the visible-to-edge
+transition is continuous.
 
 The [configuration UI](../UI/settings-screen.md) owns which file fields have
 interactive controls. `blockDisplayPolicy` is derived transient state, not a

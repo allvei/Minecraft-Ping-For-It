@@ -276,6 +276,25 @@ class SpatialOverlayRendererFollowerTest {
 		assertTrue(painter.chrome().pointerHidden()); assertEquals(1, painter.strokes.getFirst().alpha(), "connector ignores both opacity preferences");
 	}
 
+	@Test void finalActionInsideTheRestingOrbitStillAnimatesOutwardAlongThePointerRay() {
+		var session = new SpatialOverlayRenderer.Session(); var painter = new Painter();
+		frame(session, snapshot(List.of(menu("root", point(0, 0), null, List.of(leaf("a")))), point(0, 0)), painter, REDUCED, 0, VIEW);
+		var radial = snapshot(leaf("a"), point(20, 0));
+
+		frame(session, radial, painter, NORMAL, 1, VIEW);
+		double initialX = painter.follower().state().x();
+		assertTrue(initialX >= 288 && initialX < 293);
+		assertEquals(150, painter.follower().state().y(), 1e-9);
+
+		frame(session, radial, painter, NORMAL, DURATION / 2, VIEW);
+		assertTrue(painter.follower().state().x() > initialX && painter.follower().state().x() < 293,
+			"focus starts at the unpushed rest orbit and moves away from the origin");
+
+		frame(session, radial, painter, NORMAL, DURATION, VIEW);
+		assertEquals(293, painter.follower().state().x(), 1e-9);
+		assertEquals(150, painter.follower().state().y(), 1e-9);
+	}
+
 	@Test void capacityOmittedFollowerReusesItsVisibleNodeWithoutDuplicates() {
 		var session = new SpatialOverlayRenderer.Session(); var painter = new Painter();
 		var choices = java.util.stream.IntStream.range(0, 270).mapToObj(index -> leaf("choice" + index)).toList();
@@ -289,7 +308,7 @@ class SpatialOverlayRendererFollowerTest {
 	@Test void overlapOmitsCoveredConnectorAndFractionalViewportConfinementReachesEveryEdge() {
 		var session = new SpatialOverlayRenderer.Session(); var painter = new Painter();
 		frame(session, snapshot(leaf("wide-title"), point(13, 0)), painter, REDUCED, 0, VIEW);
-		assertTrue(painter.chrome().pointerHidden()); assertTrue(painter.strokes.isEmpty(), "title overlaps circle, no reversed or covered stroke");
+		assertTrue(painter.chrome().pointerHidden()); assertEquals(1, painter.strokes.size(), "the outward follower keeps a connector on the pointer ray");
 		var view = new SpatialController.Viewport(401, 301, -13.375, 27.625);
 		for (var raw : List.of(point(-10000, 0), point(10000, 0), point(0, -10000), point(0, 10000))) {
 			var pointer = view.confine(raw);

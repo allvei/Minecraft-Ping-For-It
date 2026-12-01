@@ -172,7 +172,9 @@ follows the pointer. Focus continues the entry's existing node rather than
 spawning a replacement: the node eases directly from its displayed pose toward
 the pointer rather than first snapping to the pointer's radial angle. Continuous
 retargets keep that motion responsive while the pointer moves; the circle
-center, pointer and node are collinear at the settled target. A connector line joins
+center, pointer and node are collinear at the settled target. The node's radial
+settled distance never falls inside its focused resting orbit, so focus motion
+is outward along the pointer ray rather than back toward the menu origin. A connector line joins
 the center circle's boundary to the near edge of the node's actual scaled
 title frame only when the frame leaves an uncovered segment between it and
 the circle. A return to rest uses that same continuous transition. Focus alone

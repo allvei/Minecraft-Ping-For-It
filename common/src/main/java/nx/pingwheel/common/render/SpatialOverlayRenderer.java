@@ -1145,6 +1145,8 @@ public final class SpatialOverlayRenderer {
 				boolean breadcrumb = !active && !choice.back() && choice.id().equals(childEntry);
 				double homeX = breadcrumb ? menuX : menuX + Math.sin(bearing) * radius;
 				double homeY = breadcrumb ? menuY : menuY - Math.cos(bearing) * radius;
+				double restX = breadcrumb ? menuX : menuX + Math.sin(bearing) * baseRadius;
+				double restY = breadcrumb ? menuY : menuY - Math.cos(bearing) * baseRadius;
 				NodePaint paint = new NodePaint(choice, labels.apply(choice),
 					details == null ? null : details.apply(choice), selected, snapshot.hoverProgress(), maxExtent,
 					follows ? new Follower(menuX, menuY, deadzone) : null);
@@ -1152,9 +1154,12 @@ public final class SpatialOverlayRenderer {
 					double dx = snapshot.pointer().x() - menu.origin().x();
 					double dy = snapshot.pointer().y() - menu.origin().y();
 					double distance = Math.hypot(dx, dy);
+					double unitX = dx / distance;
+					double unitY = dy / distance;
+					double followerDistance = Math.max(distance, radius);
 					targets.add(new SpatialOverlayTransitions.Target<>(new VisualKey("node", menu.menuId(), choice.id()),
-						centerX + snapshot.pointer().x(), centerY + snapshot.pointer().y(), NODE_FOCUSED_SCALE, alpha,
-						homeX, homeY, paint, new SpatialOverlayTransitions.Ray(menuX, menuY, dx / distance, dy / distance),
+						menuX + unitX * followerDistance, menuY + unitY * followerDistance, NODE_FOCUSED_SCALE, alpha,
+						restX, restY, paint, new SpatialOverlayTransitions.Ray(menuX, menuY, unitX, unitY),
 						boxCoverage));
 				} else {
 					add(targets, new VisualKey("node", menu.menuId(), choice.id()), homeX, homeY,

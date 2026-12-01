@@ -19,7 +19,7 @@ import java.util.Set;
  */
 public final class SpatialOverlayTransitions<K, V> {
 
-	/** The current target ray; radius and direction both retain continuous motion. */
+	/** The current target ray; the follower marker uses direct Cartesian motion toward its target. */
 	public record Ray(double originX, double originY, double unitX, double unitY) {
 		public Ray {
 			if (!Double.isFinite(originX) || !Double.isFinite(originY)
@@ -75,8 +75,8 @@ public final class SpatialOverlayTransitions<K, V> {
 	private record Pose(double x, double y, double scale, double alpha, double backgroundAlpha) {}
 
 	private final class Node {
-		/** Shared polar channel timing; continuous retargets use bounded exponential progress. */
-		private final class PolarChannel {
+		/** Shared motion channel timing; continuous retargets use bounded exponential progress. */
+		private final class MotionChannel {
 			double from;
 			double to;
 			long began;
@@ -86,6 +86,11 @@ public final class SpatialOverlayTransitions<K, V> {
 				from = reduceMotion ? target : start;
 				to = target;
 				began = sampled = now;
+			}
+
+			void translate(double delta) {
+				from += delta;
+				to += delta;
 			}
 
 			void retarget(double current, double target, long now, boolean reduceMotion) {
@@ -118,12 +123,12 @@ public final class SpatialOverlayTransitions<K, V> {
 		double entryY;
 		V data;
 		Ray ray;
-		final PolarChannel radius = new PolarChannel();
-		final PolarChannel angle = new PolarChannel();
+		final MotionChannel xMotion = new MotionChannel();
+		final MotionChannel yMotion = new MotionChannel();
 
 		Node(Target<K, V> target, long now, boolean reduceMotion) {
 			to = pose(target);
-			from = reduceMotion ? to : new Pose(target.ray() == null ? target.entryX() : 0.0, target.ray() == null ? target.entryY() : 0.0,
+			from = reduceMotion ? to : new Pose(target.entryX(), target.entryY(),
 				target.scale() * appearanceScale, 0.0, 0.0);
 			began = now;
 			updateData(target);
@@ -149,37 +154,26 @@ public final class SpatialOverlayTransitions<K, V> {
 		Pose at(long now) {
 			Pose visual = visualAt(now);
 			if (ray == null) return visual;
-			double distance = radius.at(now);
-			double direction = angle.at(now);
-			return new Pose(ray.originX() + Math.cos(direction) * distance, ray.originY() + Math.sin(direction) * distance,
+			return new Pose(xMotion.at(now), yMotion.at(now),
 				visual.scale(), visual.alpha(), visual.backgroundAlpha());
 		}
 
 		void enterRay(Target<K, V> target, long now, boolean reduceMotion, double startX, double startY) {
 			ray = target.ray();
-			double targetDirection = angle(ray);
-			double startDistance = distance(startX, startY, ray);
-			double startDirection = startDistance > 1.0e-9 ? angle(startX, startY, ray) : targetDirection;
-			radius.enter(startDistance, distance(target.x(), target.y(), ray), now, reduceMotion);
-			angle.enter(startDirection, nearestAngle(targetDirection, startDirection), now, reduceMotion);
+			xMotion.enter(startX, target.x(), now, reduceMotion);
+			yMotion.enter(startY, target.y(), now, reduceMotion);
 		}
 
 		void retargetRay(Target<K, V> target, long now, boolean reduceMotion) {
 			Ray nextRay = target.ray();
 			Pose displayed = at(now);
 			if (ray == null) {
-				from = new Pose(0.0, 0.0, displayed.scale(), displayed.alpha(), displayed.backgroundAlpha());
-				to = from;
 				enterRay(target, now, reduceMotion, displayed.x(), displayed.y());
 				return;
 			}
 
-			double currentDistance = distance(displayed.x(), displayed.y(), nextRay);
-			double currentDirection = currentDistance > 1.0e-9
-				? angle(displayed.x(), displayed.y(), nextRay) : angle(nextRay);
-			double targetDirection = nearestAngle(angle(nextRay), currentDirection);
-			radius.retarget(currentDistance, distance(target.x(), target.y(), nextRay), now, reduceMotion);
-			angle.retarget(currentDirection, targetDirection, now, reduceMotion);
+			xMotion.retarget(displayed.x(), target.x(), now, reduceMotion);
+			yMotion.retarget(displayed.y(), target.y(), now, reduceMotion);
 			ray = nextRay;
 		}
 
@@ -224,7 +218,7 @@ public final class SpatialOverlayTransitions<K, V> {
 		void synchronizePosition() {
 			// A non-input relayout must not combine old Cartesian anchors with
 			// new paint geometry. Keep the finite scale/coverage interval intact;
-			// a follower already uses its current ray and keeps radial easing.
+			// a follower already uses its continuous target motion.
 			if (ray == null) from = new Pose(to.x(), to.y(), from.scale(), from.alpha(), from.backgroundAlpha());
 		}
 
@@ -235,6 +229,8 @@ public final class SpatialOverlayTransitions<K, V> {
 				from = translated(from, x, y);
 				to = translated(to, x, y);
 			} else {
+				xMotion.translate(x);
+				yMotion.translate(y);
 				ray = new Ray(ray.originX() + x, ray.originY() + y, ray.unitX(), ray.unitY());
 			}
 		}
@@ -365,23 +361,6 @@ public final class SpatialOverlayTransitions<K, V> {
 
 	private static Pose translated(Pose pose, double x, double y) {
 		return new Pose(pose.x() + x, pose.y() + y, pose.scale(), pose.alpha(), pose.backgroundAlpha());
-	}
-
-	private static double distance(double x, double y, Ray ray) {
-		return Math.hypot(x - ray.originX(), y - ray.originY());
-	}
-
-	private static double angle(double x, double y, Ray ray) {
-		return Math.atan2(y - ray.originY(), x - ray.originX());
-	}
-
-	private static double angle(Ray ray) {
-		return Math.atan2(ray.unitY(), ray.unitX());
-	}
-
-	private static double nearestAngle(double angle, double reference) {
-		double difference = angle - reference;
-		return reference + Math.atan2(Math.sin(difference), Math.cos(difference));
 	}
 
 	private static double elapsed(long now, long began) {

@@ -169,9 +169,10 @@ never change gesture thresholds or selection.
 While the active menu's focused entry is an enabled action or branch that is
 neither Back nor reserved, the crosshair is hidden and that entry's node
 follows the pointer. Focus continues the entry's existing node rather than
-spawning a replacement: radial distance and direction ease continuously from
-that node's displayed pose, so the circle center, the pointer and the node
-become collinear as the angular transition converges. A connector line joins
+spawning a replacement: the node eases directly from its displayed pose toward
+the pointer rather than first snapping to the pointer's radial angle. Continuous
+retargets keep that motion responsive while the pointer moves; the circle
+center, pointer and node are collinear at the settled target. A connector line joins
 the center circle's boundary to the near edge of the node's actual scaled
 title frame only when the frame leaves an uncovered segment between it and
 the circle. A return to rest uses that same continuous transition. Focus alone

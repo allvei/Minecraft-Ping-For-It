@@ -162,10 +162,9 @@ class PresentationPropertyFormatterTest {
 			"minecraft:item.id", new PresentationValue.Text("minecraft:cobblestone"),
 			"minecraft:item.count", new PresentationValue.NumberValue(64)), false);
 		var view = new PresentationView("dropped_item", item, Map.of(BASIC, section));
-		assertEquals(List.of(new PresentationPropertyFormatter.LabelProperty(item, null)),
-			PresentationPropertyFormatter.plan(view),
-			"the dropped-item default is not the name and stays displayable");
-		assertEquals(1, ClientPresentation.defaultLabels(view).size());
+		assertTrue(PresentationPropertyFormatter.plan(view).isEmpty(),
+			"the HUD suppresses the duplicate dropped-item id line; the authoritative item name is already shown");
+		assertTrue(ClientPresentation.defaultLabels(view).isEmpty());
 	}
 
 	@Test void kineticStressCapacityAndAvailableFormatAsSuFromTheSameProjection() throws IOException {

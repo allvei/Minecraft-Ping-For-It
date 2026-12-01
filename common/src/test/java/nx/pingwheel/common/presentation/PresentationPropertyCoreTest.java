@@ -101,7 +101,8 @@ class PresentationPropertyCoreTest {
 
 	@Test
 	void defaultsFollowTheTargetTypeAndFailClosedWhenUnknown() {
-		assertEquals(Optional.empty(), PresentationDefaults.forTargetType("dropped_item"));
+		assertEquals(Optional.of(PresentationPropertyRef.root(BASIC, PresentationBasic.ITEM_ID)),
+			PresentationDefaults.forTargetType("dropped_item"));
 		assertEquals(Optional.of(PresentationPropertyRef.root(BASIC, PresentationBasic.HEALTH)),
 			PresentationDefaults.forTargetType("entity"));
 		for (String id : List.of("entity_block", "block", "location")) {

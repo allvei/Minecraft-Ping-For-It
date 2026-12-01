@@ -715,8 +715,10 @@ server per target type even when the client uploaded no selection: entity health
 the existing health-line rule that requires both current health and maximum
 health values to be present in the frozen-authorized and captured projection,
 and `minecraft:target.name` for entity-block, block, and location targets.
-Dropped items have no default property line because their authoritative target
-name and icon/outline presentation already identify the item. The default reference controls the marker's ordinary
+Dropped items keep `minecraft:item.id` as their default reference for protocol
+and preview authorization, but the HUD suppresses that duplicate property line
+because the authoritative target name and icon/outline presentation already
+identify the item. The default reference controls the marker's ordinary
   display, may be formatted without a Ping Type, and selects which
   frozen-authorized
   property the HUD presents first; it is not a selection and never produces a

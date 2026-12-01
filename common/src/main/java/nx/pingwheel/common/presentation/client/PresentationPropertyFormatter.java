@@ -66,6 +66,7 @@ public final class PresentationPropertyFormatter {
 	private static boolean displayable(PresentationView view, PresentationPropertyRef ref) {
 		if (ref == null || view.property(ref) == null) return false;
 		if (ref.isRoot() && ClientPresentation.NAME.equals(ref.fieldId())) return false;
+		if ("dropped_item".equals(view.targetTypeId()) && ref.isRoot() && "minecraft:item.id".equals(ref.fieldId())) return false;
 		return !ref.isRoot() || !HEALTH.equals(ref.fieldId())
 			|| (view.property(ref) instanceof PresentationValue.NumberValue
 				&& view.field(ref.adapterId(), MAX_HEALTH) instanceof PresentationValue.NumberValue);

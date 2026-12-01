@@ -10,11 +10,12 @@ import java.util.Optional;
 public final class PresentationDefaults {
 	private PresentationDefaults() {}
 
-	/** Default display ref: entity health or the target name; dropped items use their target name/icon. */
+	/** Default display ref: dropped item id, entity health, or the target name. */
 	public static Optional<PresentationPropertyRef> forTargetType(String targetTypeId) {
 		if (targetTypeId == null) return Optional.empty();
 
 		return switch (targetTypeId) {
+			case "dropped_item" -> Optional.of(PresentationPropertyRef.root(PresentationBasic.ID, PresentationBasic.ITEM_ID));
 			case "entity" -> Optional.of(PresentationPropertyRef.root(PresentationBasic.ID, PresentationBasic.HEALTH));
 			case "entity_block", "block", "location" ->
 				Optional.of(PresentationPropertyRef.root(PresentationBasic.ID, PresentationBasic.NAME));

@@ -10,15 +10,14 @@ import static nx.pingwheel.common.CommonClient.Game;
 public class DirectionIndicatorRenderer {
 	private DirectionIndicatorRenderer() {}
 
-	private static Vec2 screenSize;
 	private static Vec2 safeZoneTopLeft;
 	private static Vec2 safeZoneBottomRight;
 
 	public static void prepareSafeZone() {
 		final var wnd = Game.getWindow();
 		final var config = ClientConfig.HANDLER.getConfig();
+		final var screenSize = new Vec2(wnd.getGuiScaledWidth(), wnd.getGuiScaledHeight());
 
-		screenSize = new Vec2(wnd.getGuiScaledWidth(), wnd.getGuiScaledHeight());
 		safeZoneTopLeft = new Vec2(config.getSafeZoneLeft(), config.getSafeZoneTop());
 		safeZoneBottomRight = new Vec2(screenSize.x - config.getSafeZoneRight(), screenSize.y - config.getSafeZoneBottom());
 	}
@@ -42,7 +41,7 @@ public class DirectionIndicatorRenderer {
 			return;
 		}
 
-		final var placement = DirectionIndicatorGeometry.place(screenPos, screenSize, safeZoneTopLeft, safeZoneBottomRight);
+		final var placement = DirectionIndicatorGeometry.place(screenPos, safeZoneTopLeft, safeZoneBottomRight);
 		final var m = ctx.getMatrices();
 		final var pingScale = ping.getScale();
 		final var pingSize = config.getPingSize() / 100f;

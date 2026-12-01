@@ -6,28 +6,28 @@ import nx.pingwheel.common.math.ScreenPos;
 import org.jetbrains.annotations.NotNullByDefault;
 
 /**
- * Headless bearing and safe-rectangle landing for an off-screen marker. A
- * behind-camera point is perspective-divided through the projection center, so
- * its reported screen position is mirrored about that center; negating it
- * around the safe-zone center would carry the safe-area inset bias into the
- * bearing. Forward targets keep the established safe-zone-center bearing.
+ * Headless bearing and safe-rectangle landing for an off-screen marker. The
+ * ray starts at the projection view center and passes through the projected
+ * target; a behind-camera target is mirrored around that center first so its
+ * bearing uses the same forward-facing ray rule.
  */
 @NotNullByDefault
 final class DirectionIndicatorGeometry {
 	private DirectionIndicatorGeometry() {}
 
-	static Placement place(ScreenPos screenPos, Vec2 screenSize, Vec2 safeZoneTopLeft, Vec2 safeZoneBottomRight) {
-		final var direction = screenPos.isBehindCamera()
-			? new Vec2(screenSize.x * 0.5f - screenPos.x, screenSize.y * 0.5f - screenPos.y)
-			: new Vec2(
-				screenPos.x - (safeZoneTopLeft.x + safeZoneBottomRight.x) * 0.5f,
-				screenPos.y - (safeZoneTopLeft.y + safeZoneBottomRight.y) * 0.5f);
+	static Placement place(ScreenPos screenPos, Vec2 safeZoneTopLeft, Vec2 safeZoneBottomRight) {
+		final var viewCenter = screenPos.viewCenter;
+		final var targetX = screenPos.isBehindCamera()
+			? 2f * viewCenter.x - screenPos.x
+			: screenPos.x;
+		final var targetY = screenPos.isBehindCamera()
+			? 2f * viewCenter.y - screenPos.y
+			: screenPos.y;
+		final var direction = new Vec2(targetX - viewCenter.x, targetY - viewCenter.y);
 		final var angle = (float)Math.atan2(direction.y, direction.x);
-		final var edgePosition = screenPos.isBehindCamera()
-			? MathUtils.calculateAngleRectIntersection(angle, safeZoneTopLeft, safeZoneBottomRight)
-			: new Vec2(
-				Math.clamp(screenPos.x, safeZoneTopLeft.x, safeZoneBottomRight.x),
-				Math.clamp(screenPos.y, safeZoneTopLeft.y, safeZoneBottomRight.y));
+		final var edgePosition = direction.lengthSquared() < 1e-12f
+			? new Vec2(safeZoneBottomRight.x, Math.clamp(viewCenter.y, safeZoneTopLeft.y, safeZoneBottomRight.y))
+			: MathUtils.calculateRayRectIntersection(viewCenter, direction, safeZoneTopLeft, safeZoneBottomRight);
 
 		return new Placement(angle, edgePosition);
 	}

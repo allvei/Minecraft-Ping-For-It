@@ -62,9 +62,9 @@ public final class ConfigDefaults {
 
 		public static final int RAYCAST_DISTANCE = 1024;
 		/** Direction-indicator insets in GUI-scaled pixels. */
-		public static final int SAFE_ZONE_LEFT = 5;
-		public static final int SAFE_ZONE_RIGHT = 5;
-		public static final int SAFE_ZONE_TOP = 5;
+		public static final int SAFE_ZONE_LEFT = 16;
+		public static final int SAFE_ZONE_RIGHT = 16;
+		public static final int SAFE_ZONE_TOP = 16;
 		public static final int SAFE_ZONE_BOTTOM = 60;
 
 		private Client() {}

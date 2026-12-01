@@ -366,11 +366,12 @@ sent. A successful local save is not a server acknowledgement; see
 | `safeZoneTop` | number, GUI-scaled inset | Top screen inset for off-screen direction-indicator placement. |
 | `safeZoneBottom` | number, GUI-scaled inset | Bottom inset, measured from screen height. |
 
-For a target behind the camera, the arrow uses the camera's projection center
-for its bearing and the safe-area boundary for its placement. For an off-screen
-target in front of the camera, the arrow uses the center of the safe area for its
-bearing, while the locator position is the projected screen position clamped to
-the safe area. Direction-indicator ownership begins at that safe-area boundary,
+For every off-screen target, the arrow direction and locator position use the
+same ray. The ray starts at the camera projection's view center—the crosshair
+position—and passes through the target's projected screen position. For a target
+behind the camera, that projected position is mirrored around the view center
+before the ray is constructed. The locator center is placed where the ray meets
+the safe-area boundary. Direction-indicator ownership begins at that boundary,
 so only one locator icon is painted for a marker and the visible-to-edge
 transition is continuous.
 

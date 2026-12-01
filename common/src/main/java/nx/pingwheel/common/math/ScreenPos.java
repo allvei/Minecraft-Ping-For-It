@@ -1,5 +1,7 @@
 package nx.pingwheel.common.math;
 
+import java.util.Objects;
+
 import net.minecraft.world.phys.Vec2;
 
 public class ScreenPos {
@@ -7,11 +9,13 @@ public class ScreenPos {
 	public final float x;
 	public final float y;
 	public final float depth;
+	public final Vec2 viewCenter;
 
-	public ScreenPos(float x, float y, float depth) {
+	public ScreenPos(float x, float y, float depth, Vec2 viewCenter) {
 		this.x = x;
 		this.y = y;
 		this.depth = depth;
+		this.viewCenter = Objects.requireNonNull(viewCenter, "viewCenter");
 	}
 
 	public boolean isBehindCamera() {

@@ -22,7 +22,7 @@ class DirectionIndicatorGeometryTest {
 	private static final float GUI_WIDTH = 427f;
 	private static final float GUI_HEIGHT = 240f;
 	private static final float FOV_DEGREES = 70f;
-	private static final Vec2 SCREEN = new Vec2(GUI_WIDTH, GUI_HEIGHT);
+	private static final Vec2 VIEW_CENTER = new Vec2(213.5f, 120f);
 	private static final Vec2 DEFAULT_SAFE_TOP_LEFT = new Vec2(5f, 5f);
 	private static final Vec2 DEFAULT_SAFE_BOTTOM_RIGHT = new Vec2(422f, 180f);
 
@@ -47,18 +47,18 @@ class DirectionIndicatorGeometryTest {
 	}
 
 	@Test
-	void behindHorizontalTargetsMirrorAroundTheProjectionCenterWithAsymmetricSideInsets() {
+	void behindHorizontalTargetsMirrorAroundTheViewCenterWithAsymmetricSideInsets() {
 		var safeTopLeft = new Vec2(40f, 5f);
 		var safeBottomRight = new Vec2(422f, 180f);
 
 		var behindRight = project(1f, 0f, 10f);
 		assertTrue(behindRight.isBehindCamera());
 		assertEquals(196.362f, behindRight.x, 0.001f);
-		assertLanding(behindRight, safeTopLeft, safeBottomRight, 0f, 422f, 92.5f);
+		assertLanding(behindRight, safeTopLeft, safeBottomRight, 0f, 422f, 120f);
 
 		var behindLeft = project(-1f, 0f, 10f);
 		assertTrue(behindLeft.isBehindCamera());
-		assertLanding(behindLeft, safeTopLeft, safeBottomRight, (float)Math.PI, 40f, 92.5f);
+		assertLanding(behindLeft, safeTopLeft, safeBottomRight, (float)Math.PI, 40f, 120f);
 	}
 
 	@Test
@@ -67,31 +67,46 @@ class DirectionIndicatorGeometryTest {
 
 		assertTrue(projected.isBehindCamera());
 		assertLanding(projected, new Vec2(40f, 5f), new Vec2(422f, 180f),
-			(float)(-Math.PI / 4.0), 318.5f, 5f);
+			(float)(-Math.PI / 4.0), 328.5f, 5f);
 	}
 
 	@Test
-	void forwardOffscreenTargetsKeepTheirEstablishedSafeZoneCenterBearing() {
-		var safeTopLeft = new Vec2(5f, 5f);
-		var safeBottomRight = new Vec2(422f, 180f);
-
-		assertLanding(new ScreenPos(500f, 120f, 1f), safeTopLeft, safeBottomRight,
-			0.0956929f, 422f, 120f);
-		assertLanding(new ScreenPos(213.5f, 260f, 1f), safeTopLeft, safeBottomRight,
+	void forwardOffscreenTargetsFollowTheRayFromTheViewCenter() {
+		assertLanding(new ScreenPos(500f, -500f, 1f, VIEW_CENTER), DEFAULT_SAFE_TOP_LEFT, DEFAULT_SAFE_BOTTOM_RIGHT,
+			-1.1379284f, 266.64113f, 5f);
+		assertLanding(new ScreenPos(500f, 120f, 1f, VIEW_CENTER), DEFAULT_SAFE_TOP_LEFT, DEFAULT_SAFE_BOTTOM_RIGHT,
+			0f, 422f, 120f);
+		assertLanding(new ScreenPos(213.5f, 260f, 1f, VIEW_CENTER), DEFAULT_SAFE_TOP_LEFT, DEFAULT_SAFE_BOTTOM_RIGHT,
 			(float)(Math.PI / 2.0), 213.5f, 180f);
 	}
 
 	@Test
-	void symmetricInsetsPreserveTheBehindBearing() {
-		var projected = project(0f, -1f, 10f);
+	void viewCenterCanDifferFromTheScreenAndSafeAreaCenters() {
+		var viewCenter = new Vec2(180f, 130f);
 
-		assertLanding(projected, new Vec2(5f, 5f), new Vec2(422f, 235f),
-			(float)(Math.PI / 2.0), 213.5f, 235f);
+		assertLanding(new ScreenPos(500f, -500f, 1f, viewCenter), DEFAULT_SAFE_TOP_LEFT, DEFAULT_SAFE_BOTTOM_RIGHT,
+			-1.1008197f, 243.49207f, 5f);
+		assertLanding(new ScreenPos(20f, 300f, 1f, viewCenter), DEFAULT_SAFE_TOP_LEFT, DEFAULT_SAFE_BOTTOM_RIGHT,
+			2.3259008f, 132.94118f, 180f);
+	}
+
+	@Test
+	void behindTargetsMirrorAroundTheSameViewCenter() {
+		var viewCenter = new Vec2(180f, 130f);
+
+		assertLanding(new ScreenPos(150f, 100f, -1f, viewCenter), DEFAULT_SAFE_TOP_LEFT, DEFAULT_SAFE_BOTTOM_RIGHT,
+			(float)(Math.PI / 4.0), 230f, 180f);
+	}
+
+	@Test
+	void directlyBehindTargetsKeepADeterministicRightBearing() {
+		assertLanding(new ScreenPos(180f, 130f, -1f, new Vec2(180f, 130f)),
+			DEFAULT_SAFE_TOP_LEFT, DEFAULT_SAFE_BOTTOM_RIGHT, 0f, 422f, 130f);
 	}
 
 	private static void assertLanding(ScreenPos screenPos, Vec2 safeTopLeft, Vec2 safeBottomRight,
 		float expectedAngle, float expectedX, float expectedY) {
-		var placement = DirectionIndicatorGeometry.place(screenPos, SCREEN, safeTopLeft, safeBottomRight);
+		var placement = DirectionIndicatorGeometry.place(screenPos, safeTopLeft, safeBottomRight);
 
 		assertEquals(expectedAngle, placement.angle(), 1e-5f);
 		assertEquals(expectedX, placement.edgePosition().x, 1e-3f);
@@ -111,6 +126,7 @@ class DirectionIndicatorGeometryTest {
 		return new ScreenPos(
 			GUI_WIDTH * (0.5f + clip.x * 0.5f),
 			GUI_HEIGHT * (0.5f - clip.y * 0.5f),
-			depth);
+			depth,
+			VIEW_CENTER);
 	}
 }

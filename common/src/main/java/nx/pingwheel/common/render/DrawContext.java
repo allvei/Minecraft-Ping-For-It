@@ -10,10 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec2;
-import nx.pingwheel.common.math.MathUtils;
-
 import static nx.pingwheel.common.CommonClient.Game;
-import static nx.pingwheel.common.resource.ResourceConstants.ARROW_TEXTURE_ID;
 import static nx.pingwheel.common.resource.ResourceConstants.PING_TEXTURE_ID;
 import static nx.pingwheel.common.resource.ResourceReloadListener.hasCustomTexture;
 
@@ -79,18 +76,9 @@ public class DrawContext {
 		guiGraphics.renderItem(itemStack, -8, -8, 0, -150);
 	}
 
-	public void renderDefaultPingIcon(int size, int color) {
-		matrices.pushPose();
-		MathUtils.rotateZ(matrices, (float)(Math.PI / 4f));
-		double half = size / 2.0;
-		matrices.translate(-half, -half, 0);
-		guiGraphics.fill(0, 0, size, size, color);
-		matrices.popPose();
-	}
-
 	private void renderDefaultPingIconWithOutline(int color) {
-		renderDefaultPingIcon(7, ICON_OUTLINE_BLACK);
-		renderDefaultPingIcon(5, color);
+		GuiVectorPolygon.fill(guiGraphics, LocatorVectorGeometry.diamond(LocatorVectorGeometry.PING_OUTER_RADIUS), ICON_OUTLINE_BLACK);
+		GuiVectorPolygon.fill(guiGraphics, LocatorVectorGeometry.diamond(LocatorVectorGeometry.PING_INNER_RADIUS), color);
 	}
 
 	public void renderTexture(ResourceLocation texture, int size, int color) {
@@ -123,6 +111,7 @@ public class DrawContext {
 	}
 
 	public void renderArrowIcon(int color) {
-		renderTexture(ARROW_TEXTURE_ID, 10, color);
+		GuiVectorPolygon.fill(guiGraphics, LocatorVectorGeometry.arrow(0.0), ICON_OUTLINE_BLACK);
+		GuiVectorPolygon.fill(guiGraphics, LocatorVectorGeometry.arrow(LocatorVectorGeometry.ARROW_OUTLINE_WIDTH), color);
 	}
 }

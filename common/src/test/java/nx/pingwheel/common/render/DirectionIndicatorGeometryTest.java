@@ -104,9 +104,22 @@ class DirectionIndicatorGeometryTest {
 			DEFAULT_SAFE_TOP_LEFT, DEFAULT_SAFE_BOTTOM_RIGHT, 0f, 422f, 130f);
 	}
 
+	@Test
+	void visualMarginMovesTheWholeIndicatorInsideTheSafeArea() {
+		assertLanding(new ScreenPos(500f, 120f, 1f, VIEW_CENTER), DEFAULT_SAFE_TOP_LEFT, DEFAULT_SAFE_BOTTOM_RIGHT,
+			0f, 414f, 120f, 8f);
+		assertLanding(new ScreenPos(213.5f, -500f, 1f, VIEW_CENTER), DEFAULT_SAFE_TOP_LEFT, DEFAULT_SAFE_BOTTOM_RIGHT,
+			(float)(-Math.PI / 2.0), 213.5f, 13f, 8f);
+	}
+
 	private static void assertLanding(ScreenPos screenPos, Vec2 safeTopLeft, Vec2 safeBottomRight,
 		float expectedAngle, float expectedX, float expectedY) {
-		var placement = DirectionIndicatorGeometry.place(screenPos, safeTopLeft, safeBottomRight);
+		assertLanding(screenPos, safeTopLeft, safeBottomRight, expectedAngle, expectedX, expectedY, 0f);
+	}
+
+	private static void assertLanding(ScreenPos screenPos, Vec2 safeTopLeft, Vec2 safeBottomRight,
+		float expectedAngle, float expectedX, float expectedY, float visualMargin) {
+		var placement = DirectionIndicatorGeometry.place(screenPos, safeTopLeft, safeBottomRight, visualMargin);
 
 		assertEquals(expectedAngle, placement.angle(), 1e-5f);
 		assertEquals(expectedX, placement.edgePosition().x, 1e-3f);

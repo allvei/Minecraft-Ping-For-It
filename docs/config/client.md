@@ -370,10 +370,13 @@ For every off-screen target, the arrow direction and locator position use the
 same ray. The ray starts at the camera projection's view center—the crosshair
 position—and passes through the target's projected screen position. For a target
 behind the camera, that projected position is mirrored around the view center
-before the ray is constructed. The locator center is placed where the ray meets
-the safe-area boundary. Direction-indicator ownership begins at that boundary,
-so only one locator icon is painted for a marker and the visible-to-edge
-transition is continuous.
+before the ray is constructed. The renderer reserves the current indicator's
+painted half-extent inside the configured safe area. The locator center is
+placed where the ray meets that inner boundary, so the painted icon and arrow
+remain inside the screen instead of straddling the configured edge.
+Direction-indicator ownership begins at the same inner boundary, so only one
+locator icon is painted for a marker and the visible-to-edge transition is
+continuous.
 
 The [configuration UI](../UI/settings-screen.md) owns which file fields have
 interactive controls. `blockDisplayPolicy` is derived transient state, not a

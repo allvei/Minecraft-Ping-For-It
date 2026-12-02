@@ -46,7 +46,7 @@ public class OverlayRenderer {
 
 			if (showDirectionIndicator) {
 				DirectionIndicatorRenderer.draw(ctx, view);
-				if (DirectionIndicatorRenderer.isOffScreen(screenPos)) {
+				if (DirectionIndicatorRenderer.isOffScreen(screenPos, view)) {
 					continue;
 				}
 			}

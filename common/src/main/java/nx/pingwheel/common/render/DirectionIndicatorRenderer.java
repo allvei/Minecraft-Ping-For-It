@@ -22,8 +22,23 @@ public class DirectionIndicatorRenderer {
 		safeZoneBottomRight = new Vec2(screenSize.x - config.getSafeZoneRight(), screenSize.y - config.getSafeZoneBottom());
 	}
 
-	public static boolean isOffScreen(nx.pingwheel.common.math.ScreenPos screenPos) {
-		return screenPos.isBehindCamera() || !screenPos.isInBounds(safeZoneTopLeft, safeZoneBottomRight);
+	public static boolean isOffScreen(nx.pingwheel.common.math.ScreenPos screenPos, MarkerView ping) {
+		return isOffScreen(screenPos, visualMargin(ping));
+	}
+
+	private static boolean isOffScreen(nx.pingwheel.common.math.ScreenPos screenPos, float visualMargin) {
+		final var inset = new Vec2(visualMargin, visualMargin);
+		final var bottomRight = new Vec2(safeZoneBottomRight.x - inset.x, safeZoneBottomRight.y - inset.y);
+		return screenPos.isBehindCamera() || !screenPos.isInBounds(safeZoneTopLeft.add(inset), bottomRight);
+	}
+
+	/** Conservative half-extent of the indicator assembly, plus one pixel of visible clearance. */
+	private static float visualMargin(MarkerView ping) {
+		final var config = ClientConfig.HANDLER.getConfig();
+		final var showsItem = ping.getItemStack() != null && config.isItemIconVisible();
+		final var iconMargin = (showsItem ? 8f : 6f) * ping.getScale();
+		final var arrowMargin = 2.5f * config.getPingSize() / 100f;
+		return Math.max(iconMargin, arrowMargin) + 1f;
 	}
 
 	public static void draw(DrawContext ctx, MarkerView ping) {
@@ -35,13 +50,14 @@ public class DirectionIndicatorRenderer {
 		}
 
 		final var behindCamera = screenPos.isBehindCamera();
-		final var isOffScreen = isOffScreen(screenPos);
+		final var visualMargin = visualMargin(ping);
+		final var isOffScreen = isOffScreen(screenPos, visualMargin);
 
 		if (!isOffScreen) {
 			return;
 		}
 
-		final var placement = DirectionIndicatorGeometry.place(screenPos, safeZoneTopLeft, safeZoneBottomRight);
+		final var placement = DirectionIndicatorGeometry.place(screenPos, safeZoneTopLeft, safeZoneBottomRight, visualMargin);
 		final var m = ctx.getMatrices();
 		final var pingScale = ping.getScale();
 		final var pingSize = config.getPingSize() / 100f;

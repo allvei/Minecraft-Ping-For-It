@@ -15,7 +15,11 @@ import org.jetbrains.annotations.NotNullByDefault;
 final class DirectionIndicatorGeometry {
 	private DirectionIndicatorGeometry() {}
 
-	static Placement place(ScreenPos screenPos, Vec2 safeZoneTopLeft, Vec2 safeZoneBottomRight) {
+	static Placement place(ScreenPos screenPos, Vec2 safeZoneTopLeft, Vec2 safeZoneBottomRight, float visualMargin) {
+		final var margin = Math.max(0f, visualMargin);
+		final var inset = new Vec2(margin, margin);
+		safeZoneTopLeft = safeZoneTopLeft.add(inset);
+		safeZoneBottomRight = new Vec2(safeZoneBottomRight.x - inset.x, safeZoneBottomRight.y - inset.y);
 		final var viewCenter = screenPos.viewCenter;
 		final var targetX = screenPos.isBehindCamera()
 			? 2f * viewCenter.x - screenPos.x

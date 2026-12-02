@@ -19,7 +19,7 @@ import java.util.Set;
  */
 public final class SpatialOverlayTransitions<K, V> {
 
-	/** The current target ray; the follower marker uses direct Cartesian motion toward its target. */
+	/** The current target ray; follower motion uses continuous polar angle and radius channels toward its target. */
 	public record Ray(double originX, double originY, double unitX, double unitY) {
 		public Ray {
 			if (!Double.isFinite(originX) || !Double.isFinite(originY)
@@ -123,8 +123,10 @@ public final class SpatialOverlayTransitions<K, V> {
 		double entryY;
 		V data;
 		Ray ray;
-		final MotionChannel xMotion = new MotionChannel();
-		final MotionChannel yMotion = new MotionChannel();
+		double rayTargetX;
+		double rayTargetY;
+		final MotionChannel angleMotion = new MotionChannel();
+		final MotionChannel radiusMotion = new MotionChannel();
 
 		Node(Target<K, V> target, long now, boolean reduceMotion) {
 			to = pose(target);
@@ -154,14 +156,22 @@ public final class SpatialOverlayTransitions<K, V> {
 		Pose at(long now) {
 			Pose visual = visualAt(now);
 			if (ray == null) return visual;
-			return new Pose(xMotion.at(now), yMotion.at(now),
-				visual.scale(), visual.alpha(), visual.backgroundAlpha());
+			double angle = angleMotion.at(now);
+			double radius = radiusMotion.at(now);
+			boolean settled = angle == angleMotion.to && radius == radiusMotion.to;
+			double x = settled ? rayTargetX : ray.originX() + Math.cos(angle) * radius;
+			double y = settled ? rayTargetY : ray.originY() + Math.sin(angle) * radius;
+			return new Pose(x, y, visual.scale(), visual.alpha(), visual.backgroundAlpha());
 		}
 
 		void enterRay(Target<K, V> target, long now, boolean reduceMotion, double startX, double startY) {
 			ray = target.ray();
-			xMotion.enter(startX, target.x(), now, reduceMotion);
-			yMotion.enter(startY, target.y(), now, reduceMotion);
+			rayTargetX = target.x();
+			rayTargetY = target.y();
+			Polar start = polar(ray, startX, startY);
+			Polar end = targetPolar(target, ray);
+			angleMotion.enter(start.angle(), nearestAngle(end.angle(), start.angle()), now, reduceMotion);
+			radiusMotion.enter(start.radius(), end.radius(), now, reduceMotion);
 		}
 
 		void retargetRay(Target<K, V> target, long now, boolean reduceMotion) {
@@ -172,9 +182,13 @@ public final class SpatialOverlayTransitions<K, V> {
 				return;
 			}
 
-			xMotion.retarget(displayed.x(), target.x(), now, reduceMotion);
-			yMotion.retarget(displayed.y(), target.y(), now, reduceMotion);
+			Polar start = polar(nextRay, displayed.x(), displayed.y());
+			Polar end = targetPolar(target, nextRay);
+			angleMotion.retarget(start.angle(), nearestAngle(end.angle(), start.angle()), now, reduceMotion);
+			radiusMotion.retarget(start.radius(), end.radius(), now, reduceMotion);
 			ray = nextRay;
+			rayTargetX = target.x();
+			rayTargetY = target.y();
 		}
 
 		void retarget(Target<K, V> target, long now, boolean reduceMotion) {
@@ -221,8 +235,8 @@ public final class SpatialOverlayTransitions<K, V> {
 			if (ray == null) {
 				from = new Pose(to.x(), to.y(), from.scale(), from.alpha(), from.backgroundAlpha());
 			} else {
-				xMotion.from = xMotion.to;
-				yMotion.from = yMotion.to;
+				angleMotion.from = angleMotion.to;
+				radiusMotion.from = radiusMotion.to;
 			}
 		}
 
@@ -233,11 +247,32 @@ public final class SpatialOverlayTransitions<K, V> {
 				from = translated(from, x, y);
 				to = translated(to, x, y);
 			} else {
-				xMotion.translate(x);
-				yMotion.translate(y);
 				ray = new Ray(ray.originX() + x, ray.originY() + y, ray.unitX(), ray.unitY());
+				rayTargetX += x;
+				rayTargetY += y;
 			}
 		}
+
+		private Polar targetPolar(Target<K, V> target, Ray ray) {
+			double angle = Math.atan2(ray.unitY(), ray.unitX());
+			double radius = (target.x() - ray.originX()) * ray.unitX()
+				+ (target.y() - ray.originY()) * ray.unitY();
+			return new Polar(angle, Math.max(0.0, radius));
+		}
+
+		private Polar polar(Ray ray, double x, double y) {
+			double dx = x - ray.originX();
+			double dy = y - ray.originY();
+			double radius = Math.hypot(dx, dy);
+			double angle = radius < 1.0e-9 ? Math.atan2(ray.unitY(), ray.unitX()) : Math.atan2(dy, dx);
+			return new Polar(angle, radius);
+		}
+
+		private double nearestAngle(double target, double reference) {
+			return target + Math.round((reference - target) / (Math.PI * 2.0)) * Math.PI * 2.0;
+		}
+
+		private record Polar(double angle, double radius) {}
 	}
 
 	private final long durationNanos;

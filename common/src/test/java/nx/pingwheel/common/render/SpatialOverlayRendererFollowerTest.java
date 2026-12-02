@@ -295,6 +295,26 @@ class SpatialOverlayRendererFollowerTest {
 		assertEquals(150, painter.follower().state().y(), 1e-9);
 	}
 
+	@Test void focusNearTheSectorEdgeMovesOutwardInsteadOfCuttingBackTowardOrigin() {
+		var session = new SpatialOverlayRenderer.Session(); var painter = new Painter();
+		frame(session, snapshot(List.of(menu("root", point(0, 0), null, List.of(leaf("a")))), point(0, 0)), painter, REDUCED, 0, VIEW);
+		var radial = snapshot(leaf("a"), point(7, 19));
+
+		frame(session, radial, painter, NORMAL, 1, VIEW);
+		double initialRadius = Math.hypot(painter.follower().state().x() - VIEW.centerX(),
+			painter.follower().state().y() - VIEW.centerY());
+
+		frame(session, radial, painter, NORMAL, DURATION / 2, VIEW);
+		double halfwayRadius = Math.hypot(painter.follower().state().x() - VIEW.centerX(),
+			painter.follower().state().y() - VIEW.centerY());
+		assertTrue(halfwayRadius > initialRadius,
+			"angular focus motion cannot cut across the wheel toward its origin");
+
+		frame(session, radial, painter, NORMAL, DURATION, VIEW);
+		assertEquals(93, Math.hypot(painter.follower().state().x() - VIEW.centerX(),
+			painter.follower().state().y() - VIEW.centerY()), 1e-8);
+	}
+
 	@Test void capacityOmittedFollowerReusesItsVisibleNodeWithoutDuplicates() {
 		var session = new SpatialOverlayRenderer.Session(); var painter = new Painter();
 		var choices = java.util.stream.IntStream.range(0, 270).mapToObj(index -> leaf("choice" + index)).toList();

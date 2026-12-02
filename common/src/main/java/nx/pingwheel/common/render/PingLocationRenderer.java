@@ -70,7 +70,7 @@ public class PingLocationRenderer {
 		m.popPose();
 	}
 
-	private static float locatorScreenSize(float pingScale) {
-		return (ResourceReloadListener.hasCustomTexture() ? 12f : (float)(5.0 * Math.sqrt(2.0))) * pingScale;
+	static float locatorScreenSize(float pingScale) {
+		return (ResourceReloadListener.hasCustomTexture() ? 12f : (float)(7.0 * Math.sqrt(2.0))) * pingScale;
 	}
 }

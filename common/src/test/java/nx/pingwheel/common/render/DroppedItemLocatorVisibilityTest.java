@@ -15,4 +15,7 @@ class DroppedItemLocatorVisibilityTest {
 		assertTrue(DroppedItemLocatorVisibility.visible(false, 18f, 12f));
 		assertTrue(DroppedItemLocatorVisibility.visible(false, 0f, 12f));
 	}
+	@Test void defaultLocatorComparisonUsesItsPaintedOuterDiameter() {
+		assertEquals((float)(7.0 * Math.sqrt(2.0)), PingLocationRenderer.locatorScreenSize(1f), 1e-5);
+	}
 }

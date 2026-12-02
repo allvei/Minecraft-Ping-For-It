@@ -7,6 +7,8 @@ import java.util.List;
 import lombok.Getter;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -221,13 +223,7 @@ public final class MarkerView {
 				livePosition = EntityMarkerPoint.forLiveEntity(entity, ctx.tickDelta);
 				if (livePosition != null && "dropped_item".equals(marker.targetTypeId())
 					&& config.getDroppedItemPresentationMode() == DroppedItemPresentationMode.OUTLINE) {
-					double height = entity.getBoundingBox().getYsize();
-					ScreenPos top = MathUtils.worldToScreen(livePosition, ctx.modelViewMatrix, ctx.projectionMatrix);
-					ScreenPos bottom = MathUtils.worldToScreen(livePosition.subtract(0.0, height, 0.0),
-						ctx.modelViewMatrix, ctx.projectionMatrix);
-					if (!top.isBehindCamera() && !bottom.isBehindCamera()) {
-						this.droppedItemOutlineScreenSize = Math.abs(top.y - bottom.y);
-					}
+					this.droppedItemOutlineScreenSize = measureDroppedItemOutline(entity, livePosition, ctx);
 				}
 			}
 			// Dynamic icon semantics must come from the authorized projection, never
@@ -290,6 +286,56 @@ public final class MarkerView {
 		return BUILT_IN_PING_TYPES.findById(this.marker.pingTypeId())
 			.map(pingType -> 0xFF000000 | pingType.outlineColor())
 			.orElse(WHITE);
+	}
+
+	private static float measureDroppedItemOutline(net.minecraft.world.entity.Entity entity, Vec3 livePosition,
+		WorldRenderContext ctx) {
+		double hitboxHeight = entity.getBoundingBox().getYsize();
+		double visualSize = droppedItemVisualSize(entity);
+		double centerY = livePosition.y - hitboxHeight / 2.0;
+		double halfWidth = visualSize / 2.0;
+		double halfHeight = visualSize / 2.0;
+		double halfDepth = visualSize / 2.0;
+		ScreenPos[] corners = new ScreenPos[8];
+		int index = 0;
+		for (double x : new double[] { -halfWidth, halfWidth }) {
+			for (double y : new double[] { -halfHeight, halfHeight }) {
+				for (double z : new double[] { -halfDepth, halfDepth }) {
+					corners[index++] = MathUtils.worldToScreen(
+						new Vec3(livePosition.x + x, centerY + y, livePosition.z + z),
+						ctx.modelViewMatrix, ctx.projectionMatrix);
+				}
+			}
+		}
+		return largerProjectedSpan(corners);
+	}
+
+	private static double droppedItemVisualSize(net.minecraft.world.entity.Entity entity) {
+		if (entity instanceof ItemEntity itemEntity) {
+			try {
+				var model = Game.getItemRenderer().getModel(itemEntity.getItem(), entity.level(), null, 0);
+				var scale = model.getTransforms().getTransform(ItemDisplayContext.GROUND).scale;
+				return Math.max(Math.abs(scale.x), Math.max(Math.abs(scale.y), Math.abs(scale.z)));
+			} catch (RuntimeException | LinkageError unavailable) {
+				// Fall through to the hitbox approximation; an unavailable model must not remove the marker.
+			}
+		}
+		return Math.max(entity.getBoundingBox().getXsize(), entity.getBoundingBox().getYsize());
+	}
+
+	static float largerProjectedSpan(ScreenPos[] corners) {
+		float minX = Float.POSITIVE_INFINITY;
+		float maxX = Float.NEGATIVE_INFINITY;
+		float minY = Float.POSITIVE_INFINITY;
+		float maxY = Float.NEGATIVE_INFINITY;
+		for (ScreenPos corner : corners) {
+			if (corner == null || corner.isBehindCamera()) return 0f;
+			minX = Math.min(minX, corner.x);
+			maxX = Math.max(maxX, corner.x);
+			minY = Math.min(minY, corner.y);
+			maxY = Math.max(maxY, corner.y);
+		}
+		return Math.max(maxX - minX, maxY - minY);
 	}
 
 	/**

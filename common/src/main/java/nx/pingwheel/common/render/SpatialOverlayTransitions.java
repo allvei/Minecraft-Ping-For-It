@@ -217,9 +217,13 @@ public final class SpatialOverlayTransitions<K, V> {
 
 		void synchronizePosition() {
 			// A non-input relayout must not combine old Cartesian anchors with
-			// new paint geometry. Keep the finite scale/coverage interval intact;
-			// a follower already uses its continuous target motion.
-			if (ray == null) from = new Pose(to.x(), to.y(), from.scale(), from.alpha(), from.backgroundAlpha());
+			// new paint geometry. Keep the finite scale/coverage interval intact.
+			if (ray == null) {
+				from = new Pose(to.x(), to.y(), from.scale(), from.alpha(), from.backgroundAlpha());
+			} else {
+				xMotion.from = xMotion.to;
+				yMotion.from = yMotion.to;
+			}
 		}
 
 		void translateGeometry(double x, double y) {

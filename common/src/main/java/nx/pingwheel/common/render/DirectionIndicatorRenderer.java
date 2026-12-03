@@ -4,6 +4,7 @@ import net.minecraft.world.phys.Vec2;
 import nx.pingwheel.common.client.marker.MarkerView;
 import nx.pingwheel.common.config.ClientConfig;
 import nx.pingwheel.common.math.MathUtils;
+import nx.pingwheel.common.resource.ResourceReloadListener;
 
 import static nx.pingwheel.common.CommonClient.Game;
 
@@ -32,13 +33,28 @@ public class DirectionIndicatorRenderer {
 		return screenPos.isBehindCamera() || !screenPos.isInBounds(safeZoneTopLeft.add(inset), bottomRight);
 	}
 
-	/** Conservative half-extent of the indicator assembly, plus one pixel of visible clearance. */
+	/** Conservative half-extent of the indicator assembly, plus visible clearance. */
 	private static float visualMargin(MarkerView ping) {
 		final var config = ClientConfig.HANDLER.getConfig();
 		final var showsItem = ping.getItemStack() != null && config.isItemIconVisible();
-		final var iconMargin = (showsItem ? 8f : 6f) * ping.getScale();
-		final var arrowMargin = 2.5f * config.getPingSize() / 100f;
-		return Math.max(iconMargin, arrowMargin) + 1f;
+		final var iconMargin = (showsItem ? 8f : 6f) * ping.getScale() + 1f;
+		final var arrowMargin = locatorRadius(ping) + arrowLength(config.getPingSize() / 100f) + 2f;
+		return Math.max(iconMargin, arrowMargin);
+	}
+
+	static float locatorRadius(MarkerView ping) {
+		final var config = ClientConfig.HANDLER.getConfig();
+		final var showsItem = ping.getItemStack() != null && config.isItemIconVisible();
+		final var halfSize = showsItem ? 8f : ResourceReloadListener.hasCustomTexture() ? 6f : (float)(2.5 * Math.sqrt(2.0));
+		return halfSize * ping.getScale();
+	}
+
+	static float arrowLength(float pingSize) {
+		return 2.5f * pingSize;
+	}
+
+	static float arrowAnchorOffset(float locatorRadius, float pingSize) {
+		return (locatorRadius + 1f) / (0.25f * pingSize) + 5f;
 	}
 
 	public static void draw(DrawContext ctx, MarkerView ping) {
@@ -76,7 +92,7 @@ public class DirectionIndicatorRenderer {
 				m.scale(pingSize, pingSize, 1f);
 
 				m.scale(0.25f, 0.25f, 1f);
-				m.translate(-5f, 0f, 0f);
+				m.translate(arrowAnchorOffset(locatorRadius(ping), pingSize), 0f, 0f);
 				ctx.renderArrowIcon(pingColor);
 			}
 			m.popPose();

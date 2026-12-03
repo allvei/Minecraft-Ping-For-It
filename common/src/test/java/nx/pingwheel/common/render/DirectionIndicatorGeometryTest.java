@@ -112,10 +112,22 @@ class DirectionIndicatorGeometryTest {
 			(float)(-Math.PI / 2.0), 213.5f, 13f, 8f);
 	}
 
+	@Test
+	void arrowAnchorPlacesItsBaseOutsideTheLocatorRadius() {
+		float radius = 4f;
+		float pingSize = 1f;
+		float localAnchor = DirectionIndicatorRenderer.arrowAnchorOffset(radius, pingSize);
+		float scale = 0.25f * pingSize;
+
+		assertEquals(radius + 1f, (localAnchor - 5f) * scale, 1e-5);
+		assertEquals(radius + 1f + DirectionIndicatorRenderer.arrowLength(pingSize), (localAnchor + 5f) * scale, 1e-5);
+	}
+
 	private static void assertLanding(ScreenPos screenPos, Vec2 safeTopLeft, Vec2 safeBottomRight,
 		float expectedAngle, float expectedX, float expectedY) {
 		assertLanding(screenPos, safeTopLeft, safeBottomRight, expectedAngle, expectedX, expectedY, 0f);
 	}
+
 
 	private static void assertLanding(ScreenPos screenPos, Vec2 safeTopLeft, Vec2 safeBottomRight,
 		float expectedAngle, float expectedX, float expectedY, float visualMargin) {

@@ -247,6 +247,10 @@ public final class MarkerView {
 			this.pos = toVec3(this.entityPositionTracker.resolve(
 				toPosition(anchor),
 				livePosition == null ? null : toPosition(livePosition)));
+		} else if (target instanceof Target.BlockTarget block) {
+			this.droppedItemOutlineScreenSize = measureCubeScreenSpan(
+				new Vec3(block.x() + 0.5, block.y() + 0.5, block.z() + 0.5), 1.0, ctx);
+			this.entityPositionTracker.reset();
 		} else if (target instanceof Target.ExternalBlockTarget external) {
 			this.pos = resolveExternalPosition(
 				anchor,
@@ -292,17 +296,19 @@ public final class MarkerView {
 		WorldRenderContext ctx) {
 		double hitboxHeight = entity.getBoundingBox().getYsize();
 		double visualSize = droppedItemVisualSize(entity);
-		double centerY = livePosition.y - hitboxHeight / 2.0;
-		double halfWidth = visualSize / 2.0;
-		double halfHeight = visualSize / 2.0;
-		double halfDepth = visualSize / 2.0;
+		return measureCubeScreenSpan(
+			new Vec3(livePosition.x, livePosition.y - hitboxHeight / 2.0, livePosition.z), visualSize, ctx);
+	}
+
+	private static float measureCubeScreenSpan(Vec3 center, double size, WorldRenderContext ctx) {
+		double half = size / 2.0;
 		ScreenPos[] corners = new ScreenPos[8];
 		int index = 0;
-		for (double x : new double[] { -halfWidth, halfWidth }) {
-			for (double y : new double[] { -halfHeight, halfHeight }) {
-				for (double z : new double[] { -halfDepth, halfDepth }) {
+		for (double x : new double[] { -half, half }) {
+			for (double y : new double[] { -half, half }) {
+				for (double z : new double[] { -half, half }) {
 					corners[index++] = MathUtils.worldToScreen(
-						new Vec3(livePosition.x + x, centerY + y, livePosition.z + z),
+						new Vec3(center.x + x, center.y + y, center.z + z),
 						ctx.modelViewMatrix, ctx.projectionMatrix);
 				}
 			}

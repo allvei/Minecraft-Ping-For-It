@@ -105,6 +105,8 @@ class ModIdentityTest {
 	void resourceConstantsUseNewNamespace() {
 		assertEquals("pingforit:ping", ResourceConstants.PING_SOUND_ID.toString());
 		assertEquals("pingforit:textures/ping.png", ResourceConstants.PING_TEXTURE_ID.toString());
+		assertEquals("pingforit:textures/locator.png", ResourceConstants.LOCATOR_TEXTURE_ID.toString());
+		assertEquals("pingforit:textures/locator_arrow.png", ResourceConstants.LOCATOR_ARROW_TEXTURE_ID.toString());
 	}
 
 	@Test
@@ -113,6 +115,8 @@ class ModIdentityTest {
 		assertNotNull(resource("/assets/pingforit/sounds.json"));
 		assertNotNull(resource("/assets/pingforit/sounds/ping.ogg"));
 		assertNotNull(resource("/assets/pingforit/textures/ping.png"));
+		assertNotNull(resource("/assets/pingforit/textures/locator.png"));
+		assertNotNull(resource("/assets/pingforit/textures/locator_arrow.png"));
 		assertNotNull(resource("/pingforit.mixins.json"));
 
 		assertNull(resource("/assets/pingwheel/lang/en_us.json"));

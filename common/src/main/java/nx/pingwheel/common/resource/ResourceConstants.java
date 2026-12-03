@@ -11,4 +11,6 @@ public class ResourceConstants {
 	public static final ResourceLocation PING_SOUND_ID = ResourceLocation.fromNamespaceAndPath(MOD_ID, "ping");
 	public static final SoundEvent PING_SOUND_EVENT = SoundEvent.createVariableRangeEvent(PING_SOUND_ID);
 	public static final ResourceLocation PING_TEXTURE_ID = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/ping.png");
+	public static final ResourceLocation LOCATOR_TEXTURE_ID = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/locator.png");
+	public static final ResourceLocation LOCATOR_ARROW_TEXTURE_ID = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/locator_arrow.png");
 }

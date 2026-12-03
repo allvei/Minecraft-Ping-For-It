@@ -19,6 +19,7 @@ import java.util.Set;
  */
 public final class SpatialOverlayTransitions<K, V> {
 	private static final double SELECTED_EXIT_TRAVEL = 48.0;
+	private String committedEntry;
 
 	/** The current target ray; follower motion uses continuous polar angle and radius channels toward its target. */
 	public record Ray(double originX, double originY, double unitX, double unitY) {
@@ -206,11 +207,12 @@ public final class SpatialOverlayTransitions<K, V> {
 			updateData(target);
 		}
 
-		void exit(long now, boolean reduceMotion) {
+		void exit(K key, long now, boolean reduceMotion) {
 			Pose current = at(now);
 			double exitX = entryX;
 			double exitY = entryY;
-			if (data instanceof SpatialOverlayRenderer.NodePaint node && node.selected() && node.follower() != null) {
+			if (data instanceof SpatialOverlayRenderer.NodePaint node && node.follower() != null
+				&& key instanceof SpatialOverlayRenderer.VisualKey visualKey && visualKey.entry().equals(committedEntry)) {
 				double originX = node.follower().originX();
 				double originY = node.follower().originY();
 				double dx = current.x() - originX;
@@ -318,6 +320,14 @@ public final class SpatialOverlayTransitions<K, V> {
 		return update(targets, nowNanos, reduceMotion, false);
 	}
 
+	void markCommitted(String entry) {
+		committedEntry = entry;
+	}
+
+	void clearCommitted() {
+		committedEntry = null;
+	}
+
 	/** Renderer relayout: commit all presented Cartesian anchors together, without snapping the visual channels. */
 	List<State<K, V>> update(List<Target<K, V>> targets, long nowNanos, boolean reduceMotion,
 		boolean synchronizeGeometry) {
@@ -343,7 +353,7 @@ public final class SpatialOverlayTransitions<K, V> {
 		for (Map.Entry<K, Node> entry : nodes.entrySet()) {
 			Node node = entry.getValue();
 			if (!visible.contains(entry.getKey()) && node.present) {
-				node.exit(now, reduceMotion);
+				node.exit(entry.getKey(), now, reduceMotion);
 			}
 		}
 		if (reduceMotion) {

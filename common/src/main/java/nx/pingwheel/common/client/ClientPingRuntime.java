@@ -848,6 +848,7 @@ public final class ClientPingRuntime {
 				@Nullable NativeSelectorContent content = selectorContent;
 				var result = machine.releaseSelectorAt(releasing, now, () -> proposal(opened.releaseIntent(now)),
 					id -> Optional.ofNullable(candidates.get(id)));
+				opened.committedChoiceId().ifPresent(selectorPaint::markCommitted);
 				action = result.action();
 				if (baselineToken != releasing || !activeInteraction.isCurrent(releasing)) {
 					if (action.isPresent()) rejectSelectorRelease(SelectorReleaseRejection.WRONG_TOKEN, releasing, content);

@@ -319,6 +319,7 @@ class SpatialOverlayRendererFollowerTest {
 		var session = new SpatialOverlayRenderer.Session(); var painter = new Painter();
 		var choices = List.of(leaf("a"), leaf("b"));
 		frame(session, snapshot(List.of(menu("root", point(0, 0), "a", choices)), point(90, 0)), painter, REDUCED, 0, VIEW);
+		session.markCommitted("a");
 
 		frame(session, null, painter, NORMAL, 1, VIEW);
 		double selectedStart = distanceFromCenter(painter, "a");
@@ -329,6 +330,16 @@ class SpatialOverlayRendererFollowerTest {
 			"the committed selection moves away from the wheel center while fading");
 		assertTrue(distanceFromCenter(painter, "b") < unselectedStart,
 			"unselected entries keep the established inward exit");
+	}
+
+	@Test void merelyFocusedSelectionDoesNotExitOutwardWithoutACommit() {
+		var session = new SpatialOverlayRenderer.Session(); var painter = new Painter();
+		frame(session, snapshot(List.of(menu("root", point(0, 0), "a", List.of(leaf("a")))), point(90, 0)), painter, REDUCED, 0, VIEW);
+		frame(session, null, painter, NORMAL, 1, VIEW);
+		double start = distanceFromCenter(painter, "a");
+		frame(session, null, painter, NORMAL, DURATION / 2, VIEW);
+		assertTrue(distanceFromCenter(painter, "a") < start,
+			"hovering without committing keeps the ordinary inward exit");
 	}
 
 	@Test void capacityOmittedFollowerReusesItsVisibleNodeWithoutDuplicates() {

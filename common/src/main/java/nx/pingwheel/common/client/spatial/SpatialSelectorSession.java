@@ -280,6 +280,7 @@ public final class SpatialSelectorSession<R> implements NativeSelectorInput.Sink
 	private @Nullable InventoryPreview<R> preview;
 	private boolean opened;
 	private boolean active;
+	private String committedChoiceId;
 	private boolean revisionSeen;
 	private long revision;
 	private boolean listWasActive;
@@ -509,6 +510,7 @@ public final class SpatialSelectorSession<R> implements NativeSelectorInput.Sink
 		return Optional.of(presentedPreciseFrame);
 	}
 	public Optional<PreciseFrame> presentedPrecise() { return Optional.ofNullable(presentedPreciseFrame); }
+	public Optional<String> committedChoiceId() { return Optional.ofNullable(committedChoiceId); }
 	private boolean isPreciseSnapshot(SpatialController.Snapshot snapshot) {
 		return snapshot.active() && !snapshot.menus().isEmpty() && (sessionKey + ":precise").equals(snapshot.menus().getLast().menuId());
 	}
@@ -523,6 +525,7 @@ public final class SpatialSelectorSession<R> implements NativeSelectorInput.Sink
 				result = inventoryIntent(list.selectedKey(), directItemType());
 			radial.cancel();
 		} else if (radial.release(nowMillis) instanceof SpatialController.Release.Committed committed) {
+			committedChoiceId = committed.choiceId();
 			result = actions.getOrDefault(committed.action(), new SelectorIntent.None<>());
 		}
 		if (livePrecise) {

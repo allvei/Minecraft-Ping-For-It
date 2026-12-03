@@ -694,6 +694,7 @@ public final class SpatialOverlayRenderer {
 		private Set<String> paintedChoiceIds = Set.of();
 		/** Current active nodes whose visible paint completed successfully, never detached exit nodes. */
 		public Set<String> paintedChoiceIds() { return paintedChoiceIds; }
+		public void markCommitted(String choiceId) { transitions.markCommitted(choiceId); }
 		private final SpatialOverlayTransitions<VisualKey, Paint> transitions =
 			new SpatialOverlayTransitions<>(TRANSITION_NANOS, TRANSITION_CAPACITY, APPEARANCE_SCALE);
 		private final SpatialViewOffset viewOffset = new SpatialViewOffset(TRANSITION_NANOS);
@@ -737,6 +738,7 @@ public final class SpatialOverlayRenderer {
 
 		public void reset() {
 			transitions.clear();
+			transitions.clearCommitted();
 			trail.clear();
 			labelAvoidance.clear();
 			viewOffset.clear();

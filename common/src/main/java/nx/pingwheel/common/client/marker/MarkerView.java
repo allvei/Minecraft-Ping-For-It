@@ -221,9 +221,11 @@ public final class MarkerView {
 
 			if (entity != null && !entity.isRemoved()) {
 				livePosition = EntityMarkerPoint.forLiveEntity(entity, ctx.tickDelta);
-				if (livePosition != null && "dropped_item".equals(marker.targetTypeId())
-					&& config.getDroppedItemPresentationMode() == DroppedItemPresentationMode.OUTLINE) {
-					this.droppedItemOutlineScreenSize = measureDroppedItemOutline(entity, livePosition, ctx);
+				if (livePosition != null) {
+					this.droppedItemOutlineScreenSize = "dropped_item".equals(marker.targetTypeId())
+						&& config.getDroppedItemPresentationMode() == DroppedItemPresentationMode.OUTLINE
+						? measureDroppedItemOutline(entity, livePosition, ctx)
+						: measureEntityOutline(entity, livePosition, ctx);
 				}
 			}
 			// Dynamic icon semantics must come from the authorized projection, never
@@ -300,13 +302,28 @@ public final class MarkerView {
 			new Vec3(livePosition.x, livePosition.y - hitboxHeight / 2.0, livePosition.z), visualSize, ctx);
 	}
 
+	private static float measureEntityOutline(net.minecraft.world.entity.Entity entity, Vec3 livePosition,
+		WorldRenderContext ctx) {
+		var box = entity.getBoundingBox();
+		return measureBoxScreenSpan(
+			new Vec3(livePosition.x, livePosition.y - box.getYsize() / 2.0, livePosition.z),
+			box.getXsize(), box.getYsize(), box.getZsize(), ctx);
+	}
+
 	private static float measureCubeScreenSpan(Vec3 center, double size, WorldRenderContext ctx) {
-		double half = size / 2.0;
+		return measureBoxScreenSpan(center, size, size, size, ctx);
+	}
+
+	private static float measureBoxScreenSpan(Vec3 center, double width, double height, double depth,
+		WorldRenderContext ctx) {
+		double halfWidth = width / 2.0;
+		double halfHeight = height / 2.0;
+		double halfDepth = depth / 2.0;
 		ScreenPos[] corners = new ScreenPos[8];
 		int index = 0;
-		for (double x : new double[] { -half, half }) {
-			for (double y : new double[] { -half, half }) {
-				for (double z : new double[] { -half, half }) {
+		for (double x : new double[] { -halfWidth, halfWidth }) {
+			for (double y : new double[] { -halfHeight, halfHeight }) {
+				for (double z : new double[] { -halfDepth, halfDepth }) {
 					corners[index++] = MathUtils.worldToScreen(
 						new Vec3(center.x + x, center.y + y, center.z + z),
 						ctx.modelViewMatrix, ctx.projectionMatrix);

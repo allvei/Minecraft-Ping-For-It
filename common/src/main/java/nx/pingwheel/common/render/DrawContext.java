@@ -97,11 +97,12 @@ public class DrawContext {
 				texture,
 				offset,
 				offset,
-				0,
-				0,
-				0,
 				size,
 				size,
+				0,
+				0,
+				textureSize,
+				textureSize,
 				textureSize,
 				textureSize
 			);

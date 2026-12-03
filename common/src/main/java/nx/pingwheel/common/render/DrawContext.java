@@ -66,7 +66,7 @@ public class DrawContext {
 		} else if (hasCustomTexture()) {
 			renderTexture(PING_TEXTURE_ID, 12, color);
 		} else {
-			renderTexture(LOCATOR_TEXTURE_ID, 16, color);
+			renderTexture(LOCATOR_TEXTURE_ID, 16, 32, color);
 		}
 	}
 
@@ -79,6 +79,10 @@ public class DrawContext {
 	}
 
 	public void renderTexture(ResourceLocation texture, int size, int color) {
+		renderTexture(texture, size, size, color);
+	}
+
+	public void renderTexture(ResourceLocation texture, int size, int textureSize, int color) {
 		final var offset = size / -2;
 		final float a = FastColor.ARGB32.alpha(color) / 255f;
 		final float r = FastColor.ARGB32.red(color) / 255f;
@@ -98,8 +102,8 @@ public class DrawContext {
 				0,
 				size,
 				size,
-				size,
-				size
+				textureSize,
+				textureSize
 			);
 		} finally {
 			RenderSystem.disableBlend();
@@ -108,6 +112,6 @@ public class DrawContext {
 	}
 
 	public void renderArrowIcon(int color) {
-		renderTexture(LOCATOR_ARROW_TEXTURE_ID, 16, color);
+		renderTexture(LOCATOR_ARROW_TEXTURE_ID, 16, 32, color);
 	}
 }

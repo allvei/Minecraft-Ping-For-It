@@ -15,16 +15,16 @@ class LocatorTextureTest {
 		var locator = texture("/assets/pingforit/textures/locator.png");
 		var arrow = texture("/assets/pingforit/textures/locator_arrow.png");
 
-		assertEquals(16, locator.getWidth());
-		assertEquals(16, locator.getHeight());
-		assertEquals(16, arrow.getWidth());
-		assertEquals(16, arrow.getHeight());
-		assertEquals(0xFFFFFFFF, locator.getRGB(8, 8));
-		assertEquals(0xFF000000, locator.getRGB(8, 0));
+		assertEquals(32, locator.getWidth());
+		assertEquals(32, locator.getHeight());
+		assertEquals(32, arrow.getWidth());
+		assertEquals(32, arrow.getHeight());
+		assertEquals(0xFFFFFFFF, locator.getRGB(16, 16));
+		assertEquals(0xFF000000, locator.getRGB(16, 1));
 		assertEquals(0, locator.getRGB(0, 0) >>> 24);
-		assertEquals(0xFFFFFFFF, arrow.getRGB(8, 5));
-		assertEquals(0xFF000000, arrow.getRGB(7, 0));
-		assertEquals(0, arrow.getRGB(0, 8) >>> 24);
+		assertEquals(0xFFFFFFFF, arrow.getRGB(16, 10));
+		assertEquals(0xFF000000, arrow.getRGB(16, 0));
+		assertEquals(0, arrow.getRGB(0, 16) >>> 24);
 	}
 
 	private static BufferedImage texture(String path) throws IOException {

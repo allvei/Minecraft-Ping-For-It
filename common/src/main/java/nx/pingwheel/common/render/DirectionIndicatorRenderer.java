@@ -64,6 +64,7 @@ public class DirectionIndicatorRenderer {
 			m.pushPose();
 			{
 				MathUtils.rotateZ(m, pingAngle);
+				MathUtils.rotateZ(m, (float)(Math.PI / 2.0));
 				m.scale(pingSize, pingSize, 1f);
 
 				m.scale(0.25f, 0.25f, 1f);

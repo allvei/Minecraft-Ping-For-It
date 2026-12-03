@@ -315,6 +315,22 @@ class SpatialOverlayRendererFollowerTest {
 			painter.follower().state().y() - VIEW.centerY()), 1e-8);
 	}
 
+	@Test void committedSelectionExitsOutwardWhileUnselectedEntriesReturnInward() {
+		var session = new SpatialOverlayRenderer.Session(); var painter = new Painter();
+		var choices = List.of(leaf("a"), leaf("b"));
+		frame(session, snapshot(List.of(menu("root", point(0, 0), "a", choices)), point(90, 0)), painter, REDUCED, 0, VIEW);
+
+		frame(session, null, painter, NORMAL, 1, VIEW);
+		double selectedStart = distanceFromCenter(painter, "a");
+		double unselectedStart = distanceFromCenter(painter, "b");
+
+		frame(session, null, painter, NORMAL, DURATION / 2, VIEW);
+		assertTrue(distanceFromCenter(painter, "a") > selectedStart + 10,
+			"the committed selection moves away from the wheel center while fading");
+		assertTrue(distanceFromCenter(painter, "b") < unselectedStart,
+			"unselected entries keep the established inward exit");
+	}
+
 	@Test void capacityOmittedFollowerReusesItsVisibleNodeWithoutDuplicates() {
 		var session = new SpatialOverlayRenderer.Session(); var painter = new Painter();
 		var choices = java.util.stream.IntStream.range(0, 270).mapToObj(index -> leaf("choice" + index)).toList();
@@ -612,4 +628,11 @@ class SpatialOverlayRendererFollowerTest {
 		selector.moveGui(menu.origin().x() + Math.sin(angle) * 80 - frame.pointer().x(),
 			menu.origin().y() - Math.cos(angle) * 80 - frame.pointer().y(), now);
 	}
+	private static double distanceFromCenter(Painter painter, String entry) {
+		var state = painter.draws.stream().filter(draw -> draw.state().key().entry().equals(entry)
+				&& draw.state().data() instanceof SpatialOverlayRenderer.NodePaint)
+			.findFirst().orElseThrow().state();
+		return Math.hypot(state.x() - VIEW.centerX(), state.y() - VIEW.centerY());
+	}
+
 }

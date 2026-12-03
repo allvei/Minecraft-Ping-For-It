@@ -18,6 +18,7 @@ import java.util.Set;
  * targets; excess targets are omitted in caller order, never retained unboundedly.
  */
 public final class SpatialOverlayTransitions<K, V> {
+	private static final double SELECTED_EXIT_TRAVEL = 48.0;
 
 	/** The current target ray; follower motion uses continuous polar angle and radius channels toward its target. */
 	public record Ray(double originX, double originY, double unitX, double unitY) {
@@ -206,14 +207,34 @@ public final class SpatialOverlayTransitions<K, V> {
 		}
 
 		void exit(long now, boolean reduceMotion) {
+			Pose current = at(now);
+			double exitX = entryX;
+			double exitY = entryY;
+			if (data instanceof SpatialOverlayRenderer.NodePaint node && node.selected() && node.follower() != null) {
+				double originX = node.follower().originX();
+				double originY = node.follower().originY();
+				double dx = current.x() - originX;
+				double dy = current.y() - originY;
+				double distance = Math.hypot(dx, dy);
+				if (distance < 1.0e-9) {
+					dx = entryX - originX;
+					dy = entryY - originY;
+					distance = Math.hypot(dx, dy);
+				}
+				if (distance >= 1.0e-9) {
+					double outward = distance + SELECTED_EXIT_TRAVEL;
+					exitX = originX + dx / distance * outward;
+					exitY = originY + dy / distance * outward;
+				}
+			}
 			// Detach the last actual pose, not an old target or a live pointer ray.
 			if (ray != null) {
-				from = at(now);
-				to = from;
+				from = current;
+				to = current;
 				began = now;
 				ray = null;
 			}
-			retarget(new Pose(entryX, entryY, to.scale() * appearanceScale, 0.0, 0.0), now, reduceMotion);
+			retarget(new Pose(exitX, exitY, to.scale() * appearanceScale, 0.0, 0.0), now, reduceMotion);
 			present = false;
 		}
 

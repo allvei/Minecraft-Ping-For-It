@@ -139,8 +139,8 @@ Position, opacity and scale are smoothly interpolated for an unchanged entry,
 for appearance and disappearance, and across a radial/list mode switch. A
 removed entry keeps only detached paint data for one exit interval and is never
 interactive. On a committing release, unselected entries follow the established
-inward exit while the selected entry continues outward away from the wheel
-center as it fades. Reduced motion collapses the interpolation without changing
+inward exit while the committed entry continues outward away from the wheel
+center as it fades; focus without a commit uses the ordinary inward exit. Reduced motion collapses the interpolation without changing
 selection. A sector underlay's and a text-bearing frame's background coverage
 is an independent interpolated channel: it follows the same appearance, exit,
 rewind, retention, detached-exit and reduced-motion rules as the rest of the

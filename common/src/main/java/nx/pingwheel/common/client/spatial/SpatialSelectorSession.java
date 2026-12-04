@@ -280,7 +280,7 @@ public final class SpatialSelectorSession<R> implements NativeSelectorInput.Sink
 	private @Nullable InventoryPreview<R> preview;
 	private boolean opened;
 	private boolean active;
-	private String committedChoiceId;
+	private @Nullable String committedChoiceId;
 	private boolean revisionSeen;
 	private long revision;
 	private boolean listWasActive;

@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Main-thread, bounded keyed visual transitions. Time is supplied by the caller;
@@ -19,7 +20,7 @@ import java.util.Set;
  */
 public final class SpatialOverlayTransitions<K, V> {
 	private static final double SELECTED_EXIT_TRAVEL = 48.0;
-	private String committedEntry;
+	private @Nullable String committedEntry;
 
 	/** The current target ray; follower motion uses continuous polar angle and radius channels toward its target. */
 	public record Ray(double originX, double originY, double unitX, double unitY) {

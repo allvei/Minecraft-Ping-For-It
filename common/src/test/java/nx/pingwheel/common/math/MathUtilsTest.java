@@ -1,10 +1,12 @@
 package nx.pingwheel.common.math;
 
 import org.joml.Matrix4f;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+@NotNullByDefault
 class MathUtilsTest {
 	@Test
 	void projectionViewCenterFollowsAnOffCenterProjection() {

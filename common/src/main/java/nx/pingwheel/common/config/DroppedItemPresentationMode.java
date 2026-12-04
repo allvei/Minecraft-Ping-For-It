@@ -1,9 +1,11 @@
 package nx.pingwheel.common.config;
 
 import java.util.Locale;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
 /** Selects whether dropped-item markers prefer their item icon or entity outline. */
+@NotNullByDefault
 public enum DroppedItemPresentationMode {
 	ICON,
 	OUTLINE;

@@ -1,6 +1,9 @@
 package nx.pingwheel.common.render;
 
+import org.jetbrains.annotations.NotNullByDefault;
+
 /** Headless visibility rule for the dropped-item locator near its entity outline. */
+@NotNullByDefault
 public final class DroppedItemLocatorVisibility {
 	private DroppedItemLocatorVisibility() {}
 

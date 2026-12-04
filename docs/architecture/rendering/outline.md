@@ -12,7 +12,8 @@ the client drops-item presentation choice selects the outline rather than the
 item icon. While that outline presentation is active, the client locator-over-outline
 preference chooses whether the on-screen locator may cover the outlined item;
 otherwise the locator is hidden whenever the measured outlined item is smaller
-than the locator. An inactive or unmeasured outline never hides the locator, and
+than the locator. Targeted blocks and other entity hitboxes use that same
+projected-size comparison. An inactive or unmeasured outline never hides the locator, and
 the off-screen direction indicator is unaffected. The outline target exposed by
 [client marker state](../markers/client-state.md#outline-target-and-retained-last-winner)
 supplies its Ping Type color, and movement within the same dimension keeps the

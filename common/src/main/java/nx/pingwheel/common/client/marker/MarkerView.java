@@ -319,7 +319,7 @@ public final class MarkerView {
 		double halfWidth = width / 2.0;
 		double halfHeight = height / 2.0;
 		double halfDepth = depth / 2.0;
-		ScreenPos[] corners = new ScreenPos[8];
+		@Nullable ScreenPos[] corners = new ScreenPos[8];
 		int index = 0;
 		for (double x : new double[] { -halfWidth, halfWidth }) {
 			for (double y : new double[] { -halfHeight, halfHeight }) {
@@ -346,7 +346,7 @@ public final class MarkerView {
 		return Math.max(entity.getBoundingBox().getXsize(), entity.getBoundingBox().getYsize());
 	}
 
-	static float largerProjectedSpan(ScreenPos[] corners) {
+	static float largerProjectedSpan(@Nullable ScreenPos[] corners) {
 		float minX = Float.POSITIVE_INFINITY;
 		float maxX = Float.NEGATIVE_INFINITY;
 		float minY = Float.POSITIVE_INFINITY;

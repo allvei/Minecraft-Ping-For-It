@@ -1,9 +1,11 @@
 package nx.pingwheel.common.render;
 
+import org.jetbrains.annotations.NotNullByDefault;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@NotNullByDefault
 class DroppedItemLocatorVisibilityTest {
 	@Test void smallerMeasuredOutlineHidesLocatorUnlessExplicitlyOverdrawn() {
 		assertFalse(DroppedItemLocatorVisibility.visible(false, 11.9f, 12f));

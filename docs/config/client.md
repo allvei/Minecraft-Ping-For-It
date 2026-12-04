@@ -61,7 +61,7 @@ Numbers use JSON numeric form. Units are stated where meaningful.
 | `pingDistance` | number | Local capture-distance preference. [Range](../architecture/picking/range.md) owns its interaction with native and server limits. |
 | `itemIconVisible` | boolean | Whether item-icon presentation is visible. |
 | `droppedItemPresentationMode` | `ICON` or `OUTLINE` | Local dropped-item presentation choice: `ICON` shows the authorized item icon instead of the entity outline; `OUTLINE` shows the entity outline instead of the item icon. When decoding persisted input, an explicit `null` or unknown value normalizes to `ICON`; a missing field is initialized by the config model. |
-| `droppedItemLocatorOverOutline` | boolean | Whether an on-screen dropped-item locator may cover its entity outline. `false` hides the locator while the measured outlined item is smaller than the locator; `true` always draws the locator over the outline. [Outline rendering](../architecture/rendering/outline.md#common-entity-outlines) owns the visibility interaction. |
+| `droppedItemLocatorOverOutline` | boolean | Whether an on-screen dropped-item locator may cover its entity outline. `false` hides the locator while the measured outlined item, targeted block, or entity hitbox is smaller than the locator; `true` always draws the locator over the outline. [Outline rendering](../architecture/rendering/outline.md#common-entity-outlines) owns the visibility interaction. |
 | `directionIndicatorVisible` | boolean | Whether the off-screen direction indicator is visible. |
 | `pingSize` | number | Local visual scale for marker and direction-indicator presentation. |
 | `configurationNoticeSize` | number | Local visual size for target-selection toggle notices. |

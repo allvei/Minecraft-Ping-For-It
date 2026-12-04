@@ -1,5 +1,6 @@
 package nx.pingwheel.common.render;
 
+import org.jetbrains.annotations.NotNullByDefault;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -9,6 +10,7 @@ import java.io.IOException;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+@NotNullByDefault
 class LocatorTextureTest {
 	@Test
 	void locatorTexturesUseOneSymmetricBlackOutlineAndWhiteTintableFill() throws IOException {
